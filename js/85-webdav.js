@@ -193,6 +193,9 @@
 
   function applyData(data) {
     const result = NT.backup.read(data);
+    // 列数按横竖屏分槽位记忆；远端没设置过的槽位（null）保留本机值，
+    // 避免整包同步把另一台设备已单独调好的列数冲掉。
+    NT.backup.mergeCols(result.data.config, NT.state.data.config);
     NT.state.replace(result.data);
     return result;
   }

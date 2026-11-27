@@ -306,6 +306,15 @@
     const v = !isPortrait() && cfg.colsL != null ? cfg.colsL : cfg.cols;
     return Number(v) || 0;
   }
+  /* 整包替换（WebDAV 拉取/恢复备份）时合并列数槽位：null 表示「本机从未
+     设置过该方向」。远端为 null 而本机已有值时保留本机值，否则另一台设备
+     的整包推送会把本机列数冲掉，横竖屏区分在同步场景下失效。 */
+  function mergeCols(incoming, local) {
+    ['cols', 'colsL'].forEach(function (k) {
+      if (incoming[k] == null && local[k] != null) incoming[k] = local[k];
+    });
+    return incoming;
+  }
 
   NT.state = state;
   state.isPortrait = isPortrait;
@@ -315,5 +324,5 @@
     else state.data.config.colsL = value;
     state.changed({ grid: true, config: true });
   };
-  NT.backup = { read: readBackup };
+  NT.backup = { read: readBackup, mergeCols: mergeCols };
 })(window);
