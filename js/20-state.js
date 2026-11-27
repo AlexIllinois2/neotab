@@ -15,7 +15,8 @@
   };
 
   const DEFAULT_CONFIG = {
-    cols: 0,                       // 0 = automatic; the ONLY icon setting
+    cols: 0,                       // 0 = automatic; 竖屏每行图标数
+    colsL: null,                   // 横屏每行图标数；null = 未单独设置，跟随 cols
     wallpaper: { kind: 'preset', preset: 'nebula', mask: 10, blur: 28, value: '', name: '' },
     iconBlank: true,
     searchBlank: true,
@@ -298,6 +299,21 @@
 
   NT.ENGINES = ENGINES;
   NT.DEFAULT_CONFIG = DEFAULT_CONFIG;
+  /* ---- column count: per-orientation --------------------------------------- */
+  function isPortrait() { return global.innerHeight >= global.innerWidth; }
+  /* 当前方向生效的列数：横屏优先用单独设置过的 colsL，否则回落 cols。 */
+  function currentCols(cfg) {
+    const v = !isPortrait() && cfg.colsL != null ? cfg.colsL : cfg.cols;
+    return Number(v) || 0;
+  }
+
   NT.state = state;
+  state.isPortrait = isPortrait;
+  state.currentCols = currentCols;
+  state.setCols = function (value) {
+    if (isPortrait()) state.data.config.cols = value;
+    else state.data.config.colsL = value;
+    state.changed({ grid: true, config: true });
+  };
   NT.backup = { read: readBackup };
 })(window);

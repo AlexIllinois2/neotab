@@ -361,7 +361,7 @@ svg.ico { width: 18px; height: 18px; flex: 0 0 auto; fill: none; }
 }
 .folder-item {
   display: flex; flex-direction: column; align-items: center; gap: 7px;
-  -webkit-user-select: none; user-select: none; touch-action: none;
+  -webkit-user-select: none; user-select: none; touch-action: pan-y;
 }
 .folder-item .tile-icon { width: 100%; aspect-ratio: 1; height: auto; }
 .folder-item .tile-title { font-size: 12px; }

@@ -52,8 +52,7 @@
         type: 'button', class: 'chip', text: value === 0 ? '自动' : String(value),
         'data-cols': String(value),
         onclick: function () {
-          config().cols = value;
-          NT.state.changed({ grid: true, config: true });
+          NT.state.setCols(value);   // 横竖屏各自记忆，写入当前方向对应的槽位
           syncAll();
         }
       }));
@@ -101,7 +100,7 @@
     U.$('#optHtmlIcon').closest('.switch-row').hidden = !NT.isExtension;   // 网页版没有 chrome.permissions
     U.$('#optEngine').value = NT.ENGINES[cfg.engine] ? cfg.engine : 'bing';
     U.$$('#colsChips .chip').forEach(function (chip) {
-      chip.classList.toggle('is-active', Number(chip.dataset.cols) === Number(cfg.cols || 0));
+      chip.classList.toggle('is-active', Number(chip.dataset.cols) === Number(NT.state.currentCols(cfg) || 0));
     });
     syncWallpaper();
     renderPreview();

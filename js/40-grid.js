@@ -22,7 +22,7 @@
     // so the grid reaches both edges instead of floating in a narrow strip.
     const baseGap = U.clamp(avail * 0.02, narrow ? 10 : 16, narrow ? 20 : 28);
     const autoCols = U.clamp(Math.round(avail / (narrow ? 100 : 126)), narrow ? 3 : 5, 12);
-    let cols = NT.state.data.config.cols || autoCols;
+    let cols = NT.state.currentCols(NT.state.data.config) || autoCols;
     // A user-chosen column count may never make tiles unreadably small.
     cols = Math.min(cols, Math.max(2, Math.floor((avail + baseGap) / (minCell + baseGap))));
     // Icon size is capped by the SHORT viewport edge (aesthetic ceiling), so a
@@ -645,6 +645,12 @@
     document.addEventListener('selectstart', function (e) {
       if (press && press.armed) e.preventDefault();
     });
+    // 磁贴 touch-action:pan-y 允许落在图标上直接竖向滚动；但长按武装后
+    // 拖动要接管全部方向（pointermove 的 preventDefault 拦不住滚动），
+    // 必须在 touchmove 里阻止默认行为，浏览器才不会抢走手势去滚页面。
+    document.addEventListener('touchmove', function (e) {
+      if (press && press.armed && e.cancelable) e.preventDefault();
+    }, { passive: false });
 
     /* 文件夹弹层拖出交接：子项已从文件夹移除，按指针槽位插入当前桌面，
        重渲染后从新磁贴接管指针继续桌面拖动（可继续排序/合并，松手落位）。

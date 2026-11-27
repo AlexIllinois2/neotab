@@ -284,9 +284,10 @@
 /* 安卓桌面式：没有编辑态、没有删除角标、没有抖动。长按弹菜单，按住
    不放继续移动即抬起拖动（其他图标实时让位），悬停某图标片刻松手合并
    成文件夹。磁贴不再是原生拖拽源，避免 Chrome 把拖起的 <img> 当文件
-   丢进「拖图换壁纸」。touch-action:none 保证触屏拖动不被滚动打断。 */
+   丢进「拖图换壁纸」。touch-action:pan-y 让触屏落在图标上也能竖向滚动
+   页面；长按武装后的拖动由 40-grid.js 的 touchmove 守卫接管全部方向。 */
 .tile img, .folder-item img, .search-item-icon img { -webkit-user-drag: none; }
-.tile { -webkit-user-select: none; user-select: none; touch-action: none; }
+.tile { -webkit-user-select: none; user-select: none; touch-action: pan-y; }
 /* 抬起待拖的图标放大悬浮（.tile 本体 transform 由 JS 逐帧跟随手指）。 */
 .tile.is-lifted { z-index: 6; }
 .tile.is-lifted .tile-icon {
