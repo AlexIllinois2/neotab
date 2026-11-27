@@ -97,6 +97,8 @@
   function syncAll() {
     const cfg = config();
     Object.keys(SWITCHES).forEach(function (id) { U.$('#' + id).checked = !!cfg[SWITCHES[id]]; });
+    U.$('#optHtmlIcon').checked = !!cfg.htmlIcon;
+    U.$('#optHtmlIcon').closest('.switch-row').hidden = !NT.isExtension;   // 网页版没有 chrome.permissions
     U.$('#optEngine').value = NT.ENGINES[cfg.engine] ? cfg.engine : 'bing';
     U.$$('#colsChips .chip').forEach(function (chip) {
       chip.classList.toggle('is-active', Number(chip.dataset.cols) === Number(cfg.cols || 0));
@@ -150,6 +152,36 @@
       });
     });
     U.$('#btnRefreshIcons').addEventListener('click', function () { NT.icons.refreshAll(); });
+    // 高清解析需要站点访问权限（可选授权）：request 必须由用户手势直接触发，
+    // 所以单独绑定而不是走上面的 SWITCHES 通用循环。
+    U.$('#optHtmlIcon').addEventListener('change', function (e) {
+      const input = e.target;
+      if (!input.checked) {
+        config().htmlIcon = false;
+        if (NT.isExtension && global.chrome && chrome.permissions) {
+          chrome.permissions.remove({ origins: ['http://*/*', 'https://*/*'] }, function () { });
+        }
+        NT.icons.clear();
+        NT.state.changed({ config: true, grid: true });
+        return;
+      }
+      if (!NT.isExtension || !global.chrome || !chrome.permissions || !chrome.permissions.request) {
+        input.checked = false;
+        U.toast('高清解析仅扩展版可用', true);
+        return;
+      }
+      chrome.permissions.request({ origins: ['http://*/*', 'https://*/*'] }, function (granted) {
+        if (!granted) {
+          input.checked = false;
+          U.toast('需要站点访问权限才能读取页面声明的高清图标', true);
+          return;
+        }
+        config().htmlIcon = true;
+        NT.icons.clear();
+        NT.state.changed({ config: true, grid: true });
+        U.toast('已开启高清图标解析');
+      });
+    });
     U.$('#optEngine').addEventListener('change', function (e) {
       config().engine = e.target.value;
       NT.state.changed({ config: true });

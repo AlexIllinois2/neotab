@@ -123,11 +123,12 @@
           </div>
           <div class="field">
             <label class="switch-row" for="optAutoIcon"><span>自动解析网站图标</span><input type="checkbox" id="optAutoIcon" checked><i class="switch"></i></label>
+            <label class="switch-row" for="optHtmlIcon"><span>高清图标解析</span><input type="checkbox" id="optHtmlIcon"><i class="switch"></i></label>
             <label class="switch-row" for="optIconService"><span>公共图标服务兜底</span><input type="checkbox" id="optIconService"><i class="switch"></i></label>
             <div class="btn-row">
               <button class="secondary-btn" id="btnRefreshIcons" type="button">清除缓存并重新解析</button>
             </div>
-            <p class="field-desc">优先用浏览器本地图标缓存，其次只访问你添加的站点自身的 favicon.ico / apple-touch-icon；不上传任何数据。开启「公共图标服务」后，仅在前几种都失败时才会把域名发给 icons.duckduckgo.com。也可在图标右键菜单里单独重新解析，或在编辑图标时填写图标地址 / 上传本地图片。</p>
+            <p class="field-desc">优先访问你添加的站点自身的图标：页面声明的 &lt;link rel="icon"&gt;（常为 SVG / 192px 高清图，需开启「高清图标解析」并授予站点访问权限，仅访问该站点本身）、apple-touch-icon、favicon.ico（≥64px 直接定案；更小的会继续试完公共服务，谁清晰用谁），其次用浏览器本地图标缓存；不上传任何数据。开启「公共图标服务」后，仅在前几种都失败时才会把域名发给 api.iowen.cn / api.xinac.net / icons.duckduckgo.com。也可在图标右键菜单里单独重新解析，或在编辑图标时填写图标地址 / 上传本地图片。</p>
           </div>
           <div class="field">
             <div class="btn-row">

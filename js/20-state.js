@@ -24,6 +24,7 @@
     clock24: true,
     notesShow: false,
     autoIcon: true,                // resolve site favicons automatically
+    htmlIcon: false,               // 解析站点页面声明的高清图标（扩展版，需授予站点访问权限）
     iconService: false,            // public fallback service is opt-in
     engine: 'bing'
   };
