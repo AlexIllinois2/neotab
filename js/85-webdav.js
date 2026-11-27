@@ -22,6 +22,7 @@
   /* ---- constants ---------------------------------------------------------- */
   const SETTINGS_KEY = 'webdavConfig';
   const BACKUP_DIR = 'neotab-backup';
+  const DEFAULT_URL = 'https://dav.jianguoyun.com/dav/';
   const AUTO_KEEP_LIMIT = 10;
   const PUSH_DELAY = 3000;
   const SILENCE_AFTER_PULL = 15000;
@@ -431,7 +432,7 @@
 
     const q = (sel) => dialogNode.querySelector(sel);
     const readForm = () => {
-      const url = q('.wd-url').value.trim();
+      const url = q('.wd-url').value.trim() || DEFAULT_URL;
       if (!/^https?:\/\//.test(url)) {
         setStatus('服务器地址需以 http(s):// 开头', 'error');
         return null;
