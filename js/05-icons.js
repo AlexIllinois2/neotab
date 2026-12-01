@@ -14,7 +14,11 @@
  * Only hosts the user added are ever contacted. Nothing is uploaded, no
  * analytics, no fixed third-party endpoint unless step 6 is explicitly
  * enabled. Unresolvable tiles fall back to their generated letter icon.
- * The caches store URLs, never image bytes, so no canvas/CORS workarounds.
+ * The URL caches store addresses, never image bytes, so no canvas/CORS
+ * workarounds there. On top of that, once an icon is settled its image
+ * body is fetched once and stored as a data URL in IndexedDB
+ * (`icon.<host>`); later renders serve the tile straight from that local
+ * copy — zero network requests — until the user clears the icon cache.
  */
 (function (global) {
   'use strict';
@@ -196,6 +200,7 @@
     }
     cache[h] = { src: src, ts: Date.now(), rank: rank, w: w, done: !!done };
     save();
+    cacheBytes(h, src, rank, w);
   }
   function miss(h) {
     if (!h) return;
@@ -206,6 +211,52 @@
     save();
   }
   const upgraded = {};   // 本会话已做过高清升级探测的站点，避免每次渲染重复探测
+
+  /* ---- 图标字节缓存（IndexedDB，键：icon.<host>）----
+   * 解析定案后把图片本体抓回来存成 data URL；之后的渲染直接用本地数据，
+   * 不再向站点重复请求。抓取依赖扩展被授予站点访问权限（可选），未授权
+   * 或跨域失败时静默跳过，退回原有的"只缓存 URL"行为。 */
+  const BYTES_PREFIX = 'icon.';
+  const BYTES_MAX = 512 * 1024;   // 超过 512KB 的"图标"基本不是图标，不缓存
+  const bytesTried = {};          // "host\x1fsrc" → 本会话已尝试抓取，避免重复请求
+
+  function bytesKey(h) { return BYTES_PREFIX + h; }
+
+  function blobToDataUrl(blob) {
+    return new Promise(function (resolve, reject) {
+      const fr = new FileReader();
+      fr.onload = function () { resolve(String(fr.result || '')); };
+      fr.onerror = function () { reject(fr.error || new Error('read fail')); };
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  function cacheBytes(h, src, rank, w) {
+    if (!NT.isExtension || !h || !src || !NT.blobs) return;
+    // 与 htmlLinks 同一门槛：仅当用户开启「页面声明图标」(即已授予站点访问
+    // 权限) 时 fetch 才不会跨域报错；否则维持"只缓存 URL"的行为。
+    if (!config().htmlIcon || config().autoIcon === false) return;
+    if (/^(data:|blob:)/i.test(src)) return;   // 本地数据无需缓存
+    if (typeof fetch !== 'function' || typeof FileReader !== 'function') return;
+    const tried = h + '\x1f' + src;
+    if (bytesTried[tried]) return;
+    bytesTried[tried] = 1;
+    NT.blobs.get(bytesKey(h)).then(function (rec) {
+      if (rec && rec.src === src) return;      // 同一张图已在本地
+      return fetch(src, { credentials: 'omit' }).then(function (res) {
+        if (!res.ok) return null;
+        return res.blob();
+      }).then(function (blob) {
+        if (!blob || !blob.size || blob.size > BYTES_MAX) return;
+        return blobToDataUrl(blob).then(function (data) {
+          if (!/^data:/i.test(data)) return;
+          return NT.blobs.set(bytesKey(h), {
+            src: src, data: data, rank: Number(rank) || 1, w: Number(w) || 0, ts: Date.now()
+          });
+        });
+      });
+    }).catch(function () { /* 未授权 / 网络失败：维持 URL 缓存行为 */ });
+  }
 
   /* Attach a cascading loader to an <img> inside an icon box. Each failure
      advances to the next candidate; a 0×0 image counts as a failure. */
@@ -218,6 +269,21 @@
     let index = 0, settled = false, acceptedW = 0, restorePending = false;
     let bestSmall = null;   // 暂存最清晰的小图 { src, rank, w }，全部候选都不达标时退回它
     const failed = {};      // 本轮加载失败的候选 URL，高清升级探测时跳过
+    // 本地字节缓存命中：把 data URL 插到当前候选之后（done 标记，加载成功
+    // 即定案），整个解析过程对站点零请求；在飞的第一个候选恰好就是已存的
+    // 那张图时直接换成本地数据，省掉这一次请求。
+    if (h && NT.blobs) {
+      NT.blobs.get(bytesKey(h)).then(function (rec) {
+        if (!rec || settled || restorePending) return;
+        if (typeof rec.data !== 'string' || !/^data:/i.test(rec.data)) return;
+        const cur = list[index];
+        if (index === 0 && cur && cur.src === rec.src) { img.src = rec.data; return; }
+        list.splice(Math.min(index + 1, list.length), 0, {
+          src: rec.data, rank: Number(rec.rank) || 1,
+          w: Number(rec.w) || 0, done: true, local: true
+        });
+      }).catch(function () {});
+    }
     // A slow or unreachable host must never leave a blank square: show the
     // letter as a placeholder, then swap in the image if it arrives later.
     const placeholder = setTimeout(function () {
@@ -257,6 +323,10 @@
     }
     img.addEventListener('error', function () {
       failed[img.src] = 1;
+      const cur = list[index];
+      if (cur && cur.local && h && NT.blobs) {
+        NT.blobs.remove(bytesKey(h)).catch(function () {});   // 本地副本损坏：清掉，退回网络解析
+      }
       if (restorePending) { restorePending = false; giveUp(); return; }
       index += 1; next();
     });
@@ -337,13 +407,22 @@
 
   function forget(url) {
     const h = host(url);
-    if (h) { delete cache[h]; delete htmlCache[h]; save(); saveHtml(); }
+    if (h) {
+      delete cache[h]; delete htmlCache[h]; save(); saveHtml();
+      if (NT.blobs) NT.blobs.remove(bytesKey(h)).catch(function () {});
+    }
   }
   function clear() {
     Object.keys(cache).forEach(function (key) { delete cache[key]; });
     save();
     Object.keys(htmlCache).forEach(function (key) { delete htmlCache[key]; });
     saveHtml();
+    if (NT.blobs && NT.blobs.keys) {
+      NT.blobs.keys(BYTES_PREFIX).then(function (keys) {
+        keys.forEach(function (key) { NT.blobs.remove(key); });
+      }).catch(function () {});
+    }
+    Object.keys(bytesTried).forEach(function (key) { delete bytesTried[key]; });
   }
   function refreshAll() {
     clear();

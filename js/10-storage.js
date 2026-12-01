@@ -92,6 +92,12 @@
     return dbPromise;
   }
 
+  function memoryKeys(prefix) {
+    return Object.keys(blobMemory).filter(function (key) {
+      return !prefix || String(key).indexOf(prefix) === 0;
+    });
+  }
+
   const blobs = {
     get: function (name) {
       if (Object.prototype.hasOwnProperty.call(blobMemory, name)) return Promise.resolve(blobMemory[name]);
@@ -114,6 +120,25 @@
           tx.objectStore(STORE).put(data, name);
           tx.oncomplete = function () { resolve(); };
           tx.onerror = function () { localBlobSet(name, data); resolve(); };
+        });
+      });
+    },
+    keys: function (prefix) {
+      return openDb().then(function (db) {
+        if (!db) return memoryKeys(prefix);
+        return new Promise(function (resolve) {
+          const tx = db.transaction(STORE, 'readonly');
+          const req = tx.objectStore(STORE).getAllKeys();
+          req.onsuccess = function () {
+            const keys = (req.result || []).map(String).filter(function (key) {
+              return !prefix || key.indexOf(prefix) === 0;
+            });
+            memoryKeys(prefix).forEach(function (key) {
+              if (keys.indexOf(key) < 0) keys.push(key);
+            });
+            resolve(keys);
+          };
+          req.onerror = function () { resolve(memoryKeys(prefix)); };
         });
       });
     },
