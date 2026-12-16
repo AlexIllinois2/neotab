@@ -2,7 +2,7 @@
  * NeoTab — WebDAV cloud backup and multi-device sync
  *
  * Self-contained module. It owns credential handling, collection creation,
- * backup upload / rotation, restore, debounced push after every local change,
+ * backup upload / rotation, restore, content-deduped push after local changes,
  * and the settings panel together with its styles.
  *
  * The page contract is deliberately small:
@@ -25,7 +25,6 @@
   const DEFAULT_URL = 'https://dav.jianguoyun.com/dav/';
   const AUTO_KEEP_LIMIT = 10;
   const PUSH_DELAY = 3000;
-  const SILENCE_AFTER_PULL = 15000;
   const STATUS_LIFETIME = 6000;
   const PROPFIND_BODY = '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:displayname/><d:getlastmodified/><d:getcontentlength/></d:prop></d:propfind>';
   const BODY_METHODS = ['PUT', 'PROPFIND', 'MKCOL'];
@@ -182,7 +181,7 @@
   }
 
   /* ---- state bridge -------------------------------------------------------- */
-  async function collectData() {
+  function collectData() {
     const d = NT.state.data;
     return {
       format: 'neotab', version: 1,
@@ -191,12 +190,40 @@
     };
   }
 
+  /* ---- content fingerprint ---------------------------------------------------
+     自动备份只看内容：同一份数据不重复建文件。对象键先排序再序列化，避免
+     仅属性顺序不同（例如刚从云端拉回的数据）被误判为新内容。 */
+  function stableStringify(value) {
+    if (Array.isArray(value)) return '[' + value.map(stableStringify).join(',') + ']';
+    if (value && typeof value === 'object') {
+      return '{' + Object.keys(value).sort().map(function (key) {
+        return JSON.stringify(key) + ':' + stableStringify(value[key]);
+      }).join(',') + '}';
+    }
+    return JSON.stringify(value === undefined ? null : value);
+  }
+
+  function fingerprintOf(data) {
+    return String(NT.util.hash(stableStringify(data)));
+  }
+
+  function currentFingerprint() {
+    return fingerprintOf(collectData());
+  }
+
+  function sameAsLastPush(cfg, fp) {
+    // 指纹绑定服务器地址：换服务器后不沿用旧指纹，否则新云端永远不会收到首份自动备份。
+    return !!(cfg.lastPush && cfg.lastPush.url === cfg.url && cfg.lastPush.fp === fp);
+  }
+
   function applyData(data) {
     const result = NT.backup.read(data);
     // 列数按横竖屏分槽位记忆；远端没设置过的槽位（null）保留本机值，
     // 避免整包同步把另一台设备已单独调好的列数冲掉。
     NT.backup.mergeCols(result.data.config, NT.state.data.config);
     NT.state.replace(result.data);
+    // 云端内容已落地：记指纹，防止 replace 触发的推送把拉来的数据原样推回去。
+    markSynced();
     return result;
   }
 
@@ -232,6 +259,15 @@
       if (!silent) setStatus('未授予访问 WebDAV 服务器的权限', 'error');
       return false;
     }
+
+    const data = collectData();
+    const fp = fingerprintOf(data);
+    // 自动备份内容与最近一次已上传的一致 → 没有实际变化，不建新文件。
+    if (isAuto && sameAsLastPush(cfg, fp)) {
+      delete cfg.dirty;
+      saveConfig(cfg);
+      return true;
+    }
     if (!silent) setStatus('正在备份数据…');
 
     const payload = {
@@ -239,7 +275,7 @@
       _time: Date.now(),
       _version: 2,
       _kind: isAuto ? 'auto' : 'manual',
-      data: await collectData()
+      data: data
     };
     const body = JSON.stringify(payload);
     try {
@@ -249,6 +285,8 @@
       await pruneAutoBackups();
       // Advance the watermark so our own upload is not pulled back as newer.
       cfg.lastSync = payload._time;
+      cfg.lastPush = { url: cfg.url, fp: fp };
+      delete cfg.dirty;
       saveConfig(cfg);
       if (!silent) {
         setStatus('备份成功：' + name, 'success');
@@ -258,6 +296,7 @@
     } catch (e) {
       console.error('[webdav] 备份失败', e);
       if (!silent) setStatus('备份失败：' + e.message, 'error');
+      // dirty 保持不变：下次改动或下次启动时会重试。
       return false;
     }
   }
@@ -279,7 +318,6 @@
         data.format === 'neotab' && Array.isArray(data.desks);
       if (!looksLikeBackup) throw new Error('数据格式可能不正确');
 
-      suppressPush(SILENCE_AFTER_PULL);
       applyData(data);
       // Move the watermark to this snapshot so startup does not apply it again.
       const next = getConfig();
@@ -326,10 +364,12 @@
         return false;
       }
       // Cloud copy is newer (possibly from another device): apply it locally.
-      suppressPush(SILENCE_AFTER_PULL);
+      // applyData 内部会重写 lastPush/dirty，所以这里必须重新读取配置再回写水位，
+      // 不能沿用开头的旧对象，否则指纹记录会被旧值覆盖。
       applyData(latest.data);
-      cfg.lastSync = latest.time;
-      saveConfig(cfg);
+      const next = getConfig();
+      next.lastSync = latest.time;
+      saveConfig(next);
       showToast('同步成功', 'check');
       return true;
     } catch (e) {
@@ -339,26 +379,51 @@
     }
   }
 
-  /* ---- debounced push ------------------------------------------------------- */
+  /* ---- change-driven push ----------------------------------------------------
+     每次变更先持久化 dirty 标记（页面在防抖窗口内被关掉，下次启动也能补传），
+     再防抖上传；上传前按指纹去重，无实际变化不建文件；失败保留 dirty 待重试。 */
   let pushTimer = null;
-  let silenceUntil = 0;
+  let pushBusy = false;
+  let pushQueued = false;
 
-  function suppressPush(ms) {
-    // Writes caused by applying cloud data must not be pushed straight back.
-    silenceUntil = Date.now() + ms;
-    clearTimeout(pushTimer);
+  // 云端内容已落地（拉取/恢复）或已成功上传：记指纹并清掉待传标记。
+  function markSynced() {
+    const cfg = getConfig();
+    if (!cfg.url) return;
+    cfg.lastPush = { url: cfg.url, fp: currentFingerprint() };
+    delete cfg.dirty;
+    saveConfig(cfg);
   }
 
   function schedulePush() {
-    if (!getConfig().url) return;
-    if (Date.now() < silenceUntil) return;
+    const cfg = getConfig();
+    if (!cfg.url) return;
+    cfg.dirty = 1;
+    saveConfig(cfg);
     clearTimeout(pushTimer);
-    pushTimer = setTimeout(() => {
-      if (Date.now() < silenceUntil) return;
-      backup(true, 'auto').then((ok) => {
-        if (!ok) console.warn('[webdav] 实时同步失败，将在下次变更时重试');
-      });
-    }, PUSH_DELAY);
+    pushTimer = setTimeout(runPush, PUSH_DELAY);
+  }
+
+  function runPush() {
+    const cfg = getConfig();
+    if (!cfg.url) return;
+    if (sameAsLastPush(cfg, currentFingerprint())) {
+      delete cfg.dirty;
+      saveConfig(cfg);
+      return;
+    }
+    // 上一份还在上传中：排一次队，等它结束后按最新内容再跑。
+    if (pushBusy) { pushQueued = true; return; }
+    pushBusy = true;
+    backup(true, 'auto').then(function (ok) {
+      pushBusy = false;
+      if (pushQueued) {
+        pushQueued = false;
+        runPush();
+        return;
+      }
+      if (!ok) console.warn('[webdav] 实时同步失败，已记为待上传，下次改动或下次启动时重试');
+    });
   }
 
   function watchState() {
@@ -642,9 +707,16 @@
 
   /* ---- startup -------------------------------------------------------------- */
   // Push on every state change; pull once at startup, but only after the state
-  // has loaded so cloud data cannot be overwritten by initial defaults.
+  // has loaded so cloud data cannot be overwritten by initial defaults. After
+  // the pull check, flush anything left pending by a previous session (dirty
+  // survives a tab closed inside the debounce window).
   watchState();
-  const boot = () => { syncCheck(true); };
+  const boot = () => {
+    syncCheck(true).then(function () {
+      const cfg = getConfig();
+      if (cfg.url && cfg.dirty) runPush();
+    });
+  };
   if (document.body && document.body.dataset.ready === '1') boot();
   else NT.bus.on('ready', boot);
 })();

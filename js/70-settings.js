@@ -206,6 +206,6 @@
   NT.settings = {
     init: function () { renderChips(); bind(); syncAll(); },
     open: open, close: close, isOpen: isOpen, switchTab: switchTab,
-    sync: syncAll, renderPreview: renderPreview
+    sync: syncAll, renderPreview: renderPreview, exportBackup: exportBackup
   };
 })(window);

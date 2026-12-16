@@ -499,6 +499,14 @@
     contextMenu(x, y, items);
   }
 
+  /* 右键菜单「备份」：配置了 WebDAV 就直接上传一份手动备份（面板未打开时
+     走 toast 反馈），否则按设置页同款格式导出 JSON 到本地。 */
+  function quickBackup() {
+    const cfg = (NT.webdav && NT.webdav.getConfig) ? NT.webdav.getConfig() : {};
+    if (cfg.url) NT.webdav.backup(false, 'manual');
+    else NT.settings.exportBackup();
+  }
+
   function deskMenu(x, y) {
     contextMenu(x, y, [
       { label: '添加图标', action: function () { editTile(); } },
@@ -517,7 +525,8 @@
       } },
       { label: '更换壁纸', action: function () { NT.wallpaper.pickFile(); } },
       '-',
-      { label: '设置', action: function () { NT.settings.open(); } }
+      { label: '设置', action: function () { NT.settings.open(); } },
+      { label: '备份', action: function () { quickBackup(); } }
     ]);
   }
 
