@@ -36,6 +36,7 @@
       if (!U.$('#contextMenu').hidden) { NT.dialogs.closeMenu(); return; }
       if (!U.$('#dialogLayer').hidden) { NT.dialogs.closeDialog(); return; }
       if (!U.$('#folderLayer').hidden) { NT.dialogs.closeFolder(); return; }
+      if (NT.builtin && NT.builtin.isOpen()) { NT.builtin.close(); return; }
       if (!U.$('#globalSearchLayer').hidden) { NT.search.closeFinder(); return; }
       if (NT.settings.isOpen()) { NT.settings.close(); return; }
       U.$('#notesPanel').hidden = true;
@@ -44,6 +45,7 @@
 
   function start() {
     NT.dialogs.init();
+    NT.builtin.init();
     NT.grid.init();
     NT.desks.init();
     NT.wallpaper.init();

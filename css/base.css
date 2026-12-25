@@ -301,8 +301,9 @@ svg.ico { width: 18px; height: 18px; flex: 0 0 auto; fill: none; }
 .dialog::-webkit-scrollbar, .global-search-results::-webkit-scrollbar { width: 8px; }
 .dialog::-webkit-scrollbar-thumb, .global-search-results::-webkit-scrollbar-thumb { border-radius: 99px; background: rgba(255, 255, 255, 0.26); }
 .dialog::-webkit-scrollbar-track, .global-search-results::-webkit-scrollbar-track { background: transparent; }
-/* Secondary in-dialog action (e.g. bookmark import inside "add icon"). */
-.dialog .dialog-action-btn { width: 100%; justify-content: flex-start; }
+/* Secondary in-dialog actions (e.g. bookmark import / built-in icons). */
+.dialog .dialog-action-row { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-bottom: 4px; }
+.dialog .dialog-action-btn { width: auto; justify-content: center; }
 .context-menu {
   position: fixed;
   z-index: 160;

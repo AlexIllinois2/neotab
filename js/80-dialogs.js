@@ -199,8 +199,16 @@
       inputs[field.key] = input;
     });
     if (options.note) box.appendChild(U.el('p', { class: 'dialog-note', text: options.note }));
-    if (options.action) {
-      box.appendChild(U.el('button', { class: 'text-btn dialog-action-btn', type: 'button', text: options.action.label, onclick: options.action.onclick }));
+    const extraActions = options.actions || (options.action ? [options.action] : []);
+    if (extraActions.length) {
+      const row = U.el('div', { class: 'dialog-action-row' });
+      extraActions.forEach(function (act) {
+        row.appendChild(U.el('button', {
+          class: 'text-btn dialog-action-btn', type: 'button',
+          text: act.label, onclick: act.onclick
+        }));
+      });
+      box.appendChild(row);
     }
     const actions = U.el('div', { class: 'dialog-actions' });
     actions.appendChild(U.el('button', { class: 'secondary-btn', type: 'button', text: '取消', onclick: closeDialog }));
@@ -294,7 +302,10 @@
       title: item ? (isFolder ? '编辑文件夹' : '编辑图标') : '添加图标',
       fields: fields,
       note: '图标与网址只保存在本机；留空图标时自动解析网站 favicon（可在「设置 → 通用」关闭），仍不可用则显示文字图标。',
-      action: !item && !folderId ? { label: '从书签批量导入…', onclick: function () { importBookmarks(); } } : null,
+      actions: !item && !folderId ? [
+        { label: '从书签批量导入…', onclick: function () { importBookmarks(); } },
+        { label: '内置图标…', onclick: function () { NT.builtin.open(); } }
+      ] : [],
       onSubmit: function (values) {
         if (!values.title) { U.toast('请填写名称', true); return false; }
         const patch = { title: values.title, size: values.size || '1x1' };
