@@ -7,11 +7,11 @@
   const STORAGE_KEY = 'neotab.state.v1';
 
   const ENGINES = {
-    baidu: { title: '百度', href: 'https://www.baidu.com/s?wd=' },
-    bing: { title: '必应', href: 'https://www.bing.com/search?q=' },
-    google: { title: 'Google', href: 'https://www.google.com/search?q=' },
-    duckduckgo: { title: 'DuckDuckGo', href: 'https://duckduckgo.com/?q=' },
-    so: { title: '360 搜索', href: 'https://www.so.com/s?q=' }
+    baidu: { titleKey: 'engineBaidu', href: 'https://www.baidu.com/s?wd=' },
+    bing: { titleKey: 'engineBing', href: 'https://www.bing.com/search?q=' },
+    google: { titleKey: 'engineGoogle', href: 'https://www.google.com/search?q=' },
+    duckduckgo: { titleKey: 'engineDuckduckgo', href: 'https://duckduckgo.com/?q=' },
+    so: { titleKey: 'engineSo', href: 'https://www.so.com/s?q=' }
   };
 
   const DEFAULT_CONFIG = {
@@ -27,7 +27,8 @@
     autoIcon: true,                // resolve site favicons automatically
     htmlIcon: false,               // 解析站点页面声明的高清图标（扩展版，需授予站点访问权限）
     iconService: false,            // public fallback service is opt-in
-    engine: 'bing'
+    engine: 'bing',
+    lang: ''                       // '' = follow browser; else _locales code, synced via WebDAV
   };
 
   function link(title, url, extra) {
@@ -130,7 +131,7 @@
     let raw = input;
     if (typeof raw === 'string') raw = JSON.parse(raw);
     if (!raw || raw.format !== 'neotab' || !Array.isArray(raw.desks)) {
-      throw new Error('不是有效的 NeoTab 备份文件');
+      throw new Error(NT.i18n.t('errInvalidBackup'));
     }
     const fresh = createDefault();
     return {
@@ -177,8 +178,8 @@
     return desks.map(function (d) {
       return {
         id: d.id || U.uid(),
-        name: String(d.name || '桌面').slice(0, 24),
-        glyph: d.glyph || String(d.name || '桌').charAt(0),
+        name: String(d.name || NT.i18n.t('deskDefault')).slice(0, 24),
+        glyph: d.glyph || String(d.name || NT.i18n.t('deskGlyph')).charAt(0),
         items: dedupe((d.items || []).map(function (item) {
           const copy = Object.assign({}, item);
           copy.id = copy.id || U.uid();
@@ -218,7 +219,7 @@
     },
     save: U.debounce(function () {
       return NT.storage.set(STORAGE_KEY, state.data).catch(function () {
-        U.toast('本地存储写入失败，改动仅在本次会话有效', true);
+        U.toast(NT.i18n.t('toastStorageWriteFailed'), true);
       });
     }, 220),
     changed: function (flags) {
@@ -270,7 +271,7 @@
       state.changed({ grid: true });
     },
     addDesk: function (name) {
-      const d = desk(name || ('桌面 ' + (state.data.desks.length + 1)));
+      const d = desk(name || NT.i18n.t('deskNumbered', [state.data.desks.length + 1]));
       state.data.desks.push(d);
       state.data.activeDeskId = d.id;
       state.changed({ desks: true, grid: true });

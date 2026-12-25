@@ -15,7 +15,7 @@
     U.$('#searchForm').hidden = !cfg.searchShow;
     hero.hidden = !cfg.clockShow && !cfg.searchShow;
     const engine = NT.ENGINES[cfg.engine] || NT.ENGINES.bing;
-    U.$('#engineBtn').textContent = engine.title;
+    U.$('#engineBtn').textContent = NT.i18n.t(engine.titleKey);
   }
 
   function tick() {
@@ -30,7 +30,7 @@
     config().engine = keys[(index + 1 + keys.length) % keys.length];
     applyConfig();
     NT.state.changed({});
-    U.toast('搜索引擎：' + NT.ENGINES[config().engine].title);
+    U.toast(NT.i18n.t('toastEngine', [NT.i18n.t(NT.ENGINES[config().engine].titleKey)]));
   }
 
   function bindSearchBar() {
@@ -53,7 +53,7 @@
       const item = entry.item;
       const hay = ((item.title || '') + ' ' + (item.url || '') + ' ' + (entry.desk.name || '')).toLowerCase();
       if (!q || hay.indexOf(q) >= 0) {
-        found.push({ title: item.title || '未命名', sub: entry.parent ? entry.desk.name + ' / ' + entry.parent.title : entry.desk.name, url: item.url || '', id: item.id, type: item.type });
+        found.push({ title: item.title || NT.i18n.t('itemUntitled'), sub: entry.parent ? entry.desk.name + ' / ' + entry.parent.title : entry.desk.name, url: item.url || '', id: item.id, type: item.type });
       }
     });
     return found.slice(0, 40);
@@ -63,7 +63,7 @@
     const box = U.$('#globalSearchResults');
     box.textContent = '';
     if (!results.length) {
-      box.appendChild(U.el('div', { class: 'search-empty', text: '没有匹配的图标或书签' }));
+      box.appendChild(U.el('div', { class: 'search-empty', text: NT.i18n.t('finderEmpty') }));
       return;
     }
     results.forEach(function (entry, index) {
@@ -108,7 +108,7 @@
       if (U.$('#globalSearchInput').value !== token) return;
       (nodes || []).slice(0, 8).forEach(function (node) {
         if (!node.url) return;
-        results.push({ title: node.title || U.hostname(node.url), sub: '书签 · ' + U.hostname(node.url), url: node.url, type: 'link' });
+        results.push({ title: node.title || U.hostname(node.url), sub: NT.i18n.t('itemBookmarkSub', [U.hostname(node.url)]), url: node.url, type: 'link' });
       });
       renderResults();
     }).catch(function () {});
@@ -152,7 +152,7 @@
     const save = U.debounce(function () {
       NT.state.data.notes = text.value;
       NT.state.changed({});
-      U.$('#notesStatus').textContent = '已自动保存';
+      U.$('#notesStatus').textContent = NT.i18n.t('notesSaved');
     }, 350);
     U.$('#btnNotes').addEventListener('click', function () {
       text.value = NT.state.data.notes || '';
@@ -160,7 +160,7 @@
       if (!panel.hidden) text.focus();
     });
     U.$('#btnNotesClose').addEventListener('click', function () { panel.hidden = true; });
-    text.addEventListener('input', function () { U.$('#notesStatus').textContent = '正在保存…'; save(); });
+    text.addEventListener('input', function () { U.$('#notesStatus').textContent = NT.i18n.t('notesSaving'); save(); });
   }
 
   NT.search = {

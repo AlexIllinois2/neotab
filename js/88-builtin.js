@@ -13,24 +13,35 @@
      图标由页面自身 <link rel="icon"> 声明（支持 emoji / data: SVG 等）。 */
   const CATALOG = [
     {
-      id: 'emotions', kind: 'html', title: '情绪', desc: '情绪圆环与表情拖放整理',
+      id: 'emotions', kind: 'html', titleKey: 'builtinEmotions', descKey: 'builtinEmotionsDesc',
       file: 'builtin/emotions.html'
     },
     {
-      id: 'video_crop', kind: 'html', title: '视频裁剪', desc: '裁剪视频并生成 FFmpeg 命令',
+      id: 'video_crop', kind: 'html', titleKey: 'builtinVideoCrop', descKey: 'builtinVideoCropDesc',
       file: 'builtin/video_crop.html'
     },
     {
-      id: 'calendar', kind: 'widget', widget: 'calendar', title: '日历小组件',
-      desc: '当月日历，高亮今天', icon: 'builtin/icons/calendar.svg',
-      letter: '日', color: '#8b5cf6'
+      id: 'calendar', kind: 'widget', widget: 'calendar', titleKey: 'builtinCalendarWidget',
+      descKey: 'builtinCalendarWidgetDesc', icon: 'builtin/icons/calendar.svg',
+      letterKey: 'builtinLetterCalendar', color: '#8b5cf6'
     },
     {
-      id: 'todo', kind: 'widget', widget: 'todo', title: '待办小组件',
-      desc: '快速勾选与添加待办', icon: 'builtin/icons/todo.svg',
-      letter: '办', color: '#10b981'
+      id: 'todo', kind: 'widget', widget: 'todo', titleKey: 'builtinTodoWidget',
+      descKey: 'builtinTodoWidgetDesc', icon: 'builtin/icons/todo.svg',
+      letterKey: 'builtinLetterTodo', color: '#10b981'
     }
   ];
+
+  /* Resolve localized labels on demand (dictionary loads asynchronously in web mode). */
+  function catalog() {
+    return CATALOG.map(function (e) {
+      return Object.assign({}, e, {
+        title: NT.i18n.t(e.titleKey),
+        desc: NT.i18n.t(e.descKey),
+        letter: e.letterKey ? NT.i18n.t(e.letterKey) : ''
+      });
+    });
+  }
 
   function url(path) {
     return NT.isExtension && chrome.runtime && chrome.runtime.getURL
@@ -60,7 +71,7 @@
         id: U.uid(), type: 'widget', widget: entry.widget,
         title: entry.title, size: '2x2'
       });
-      U.toast('已添加「' + entry.title + '」到当前桌面');
+      U.toast(NT.i18n.t('toastBuiltinAdded', [entry.title]));
       return;
     }
     htmlLogo(entry).then(function (logo) {
@@ -69,12 +80,12 @@
         url: url(entry.file), icon: logo,
         letter: '', color: '', size: '1x1'
       });
-      U.toast('已添加「' + entry.title + '」到当前桌面');
+      U.toast(NT.i18n.t('toastBuiltinAdded', [entry.title]));
     });
   }
 
   function card(entry) {
-    const node = U.el('button', { type: 'button', class: 'builtin-card', title: '点击添加到当前桌面' });
+    const node = U.el('button', { type: 'button', class: 'builtin-card', title: NT.i18n.t('builtinCardTitle') });
     const letter = U.el('span', { class: 'tile-letter', text: entry.letter || '' });
     if (entry.color) letter.style.background = entry.color;
     const img = U.el('img', { alt: '', draggable: 'false' });
@@ -95,8 +106,8 @@
     node.appendChild(text);
     if (entry.kind === 'html') {
       const open = U.el('span', {
-        class: 'builtin-card-open', text: '直接打开',
-        title: '打开页面但不添加到桌面'
+        class: 'builtin-card-open', text: NT.i18n.t('builtinOpenDirect'),
+        title: NT.i18n.t('builtinOpenDirectTitle')
       });
       open.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -125,20 +136,20 @@
   function open() {
     if (NT.dialogs) NT.dialogs.closeDialog();
     layer.textContent = '';
-    const page = U.el('div', { class: 'builtin-page', role: 'dialog', 'aria-modal': 'true', 'aria-label': '内置图标' });
+    const page = U.el('div', { class: 'builtin-page', role: 'dialog', 'aria-modal': 'true', 'aria-label': NT.i18n.t('builtinPageTitle') });
     page.appendChild(U.el('header', { class: 'builtin-head' }, [
       U.el('div', {}, [
-        U.el('h2', { text: '内置图标' }),
-        U.el('p', { text: '从内置 HTML 页面与小组件中选择，点击卡片即添加到当前桌面。' })
+        U.el('h2', { text: NT.i18n.t('builtinPageTitle') }),
+        U.el('p', { text: NT.i18n.t('builtinPageDesc') })
       ]),
       U.el('button', {
-        type: 'button', class: 'icon-btn', title: '返回',
+        type: 'button', class: 'icon-btn', title: NT.i18n.t('builtinBackTitle'),
         onclick: close
       }, [U.el('svg', { class: 'ico', html: '<use href="#i-close"/>' })])
     ]));
     const body = U.el('div', { class: 'builtin-body' });
-    body.appendChild(section('内置 HTML 页面', '随扩展离线可用', CATALOG.filter(function (e) { return e.kind === 'html'; })));
-    body.appendChild(section('小组件', '在桌面内直接显示', CATALOG.filter(function (e) { return e.kind === 'widget'; })));
+    body.appendChild(section(NT.i18n.t('builtinSectionHtml'), NT.i18n.t('builtinSectionHtmlHint'), catalog().filter(function (e) { return e.kind === 'html'; })));
+    body.appendChild(section(NT.i18n.t('builtinSectionWidgets'), NT.i18n.t('builtinSectionWidgetsHint'), catalog().filter(function (e) { return e.kind === 'widget'; })));
     page.appendChild(body);
     layer.appendChild(page);
     layer.hidden = false;
@@ -151,7 +162,7 @@
      logo：按 url 匹配 builtin/<file>，统一刷新 icon 并清掉 letter/color。 */
   function migrate() {
     const byFile = Object.create(null);
-    CATALOG.forEach(function (e) { if (e.kind === 'html') byFile[e.file] = e; });
+    catalog().forEach(function (e) { if (e.kind === 'html') byFile[e.file] = e; });
     const targets = [];
     (NT.state.data.desks || []).forEach(function (desk) {
       (desk.items || []).forEach(function (item) {
@@ -184,6 +195,6 @@
 
   NT.builtin = {
     init: init, open: open, close: close, isOpen: isOpen,
-    catalog: CATALOG, url: url, htmlLogo: htmlLogo, migrate: migrate
+    catalog: catalog, url: url, htmlLogo: htmlLogo, migrate: migrate
   };
 })(window);

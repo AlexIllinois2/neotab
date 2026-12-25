@@ -1,0 +1,1086 @@
+{
+  "blurLabel": {
+    "message": "Blur"
+  },
+  "btnAddDesk": {
+    "message": "New desktop"
+  },
+  "btnExport": {
+    "message": "Export backup"
+  },
+  "btnImport": {
+    "message": "Import backup"
+  },
+  "btnRefreshIcons": {
+    "message": "Clear cache and re-resolve"
+  },
+  "btnResetAll": {
+    "message": "Reset all data"
+  },
+  "builtinBackTitle": {
+    "message": "Back"
+  },
+  "builtinCalendarWidget": {
+    "message": "Calendar widget"
+  },
+  "builtinCalendarWidgetDesc": {
+    "message": "Monthly calendar with today highlighted"
+  },
+  "builtinCardTitle": {
+    "message": "Click to add to the current desktop"
+  },
+  "builtinEmotions": {
+    "message": "Emotions"
+  },
+  "builtinEmotionsDesc": {
+    "message": "Emotion wheel with drag-and-drop emoji"
+  },
+  "builtinLetterCalendar": {
+    "message": "C"
+  },
+  "builtinLetterTodo": {
+    "message": "T"
+  },
+  "builtinOpenDirect": {
+    "message": "Open"
+  },
+  "builtinOpenDirectTitle": {
+    "message": "Open the page without adding it to the desktop"
+  },
+  "builtinPageDesc": {
+    "message": "Pick from built-in HTML pages and widgets; click a card to add it to the current desktop."
+  },
+  "builtinPageTitle": {
+    "message": "Built-in icons"
+  },
+  "builtinSectionHtml": {
+    "message": "Built-in HTML pages"
+  },
+  "builtinSectionHtmlHint": {
+    "message": "Works offline with the extension"
+  },
+  "builtinSectionWidgets": {
+    "message": "Widgets"
+  },
+  "builtinSectionWidgetsHint": {
+    "message": "Displayed directly on the desktop"
+  },
+  "builtinTodoWidget": {
+    "message": "Tasks widget"
+  },
+  "builtinTodoWidgetDesc": {
+    "message": "Quickly check off and add tasks"
+  },
+  "builtinVideoCrop": {
+    "message": "Video Crop"
+  },
+  "builtinVideoCropDesc": {
+    "message": "Crop videos and generate an FFmpeg command"
+  },
+  "calFri": {
+    "message": "Fr"
+  },
+  "calMon": {
+    "message": "Mo"
+  },
+  "calSat": {
+    "message": "Sa"
+  },
+  "calSun": {
+    "message": "Su"
+  },
+  "calThu": {
+    "message": "Th"
+  },
+  "calTue": {
+    "message": "Tu"
+  },
+  "calWed": {
+    "message": "We"
+  },
+  "changeWallpaper": {
+    "message": "Change wallpaper"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "colsAuto": {
+    "message": "Auto"
+  },
+  "colsDesc": {
+    "message": "Choose how many icons appear per row. Portrait and landscape are remembered separately. \"Auto\" adapts to screen width."
+  },
+  "colsNote": {
+    "message": "Icon size, corner radius, spacing and grid width are calculated from the column count and screen size for a consistent rhythm in both orientations."
+  },
+  "cropClickDone": {
+    "message": "Click selection complete."
+  },
+  "cropCmdLabel": {
+    "message": "FFmpeg crop command:"
+  },
+  "cropCopied": {
+    "message": "✅ Command copied to clipboard"
+  },
+  "cropCopyBtn": {
+    "message": "📋 Copy command"
+  },
+  "cropCopyFailed": {
+    "message": "❌ Copy failed; please copy manually"
+  },
+  "cropDims": {
+    "message": "Current size:"
+  },
+  "cropDirPlaceholder": {
+    "message": "e.g. /home/videos or D:\\Videos"
+  },
+  "cropHintTemplate": {
+    "message": "$a$ - $b$. Click the frame to confirm.",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      }
+    }
+  },
+  "cropInitialHint": {
+    "message": "Tip: click the frame to set coordinates"
+  },
+  "cropLoadFrame": {
+    "message": "Load frame"
+  },
+  "cropModeHorizontal": {
+    "message": "Left & right only"
+  },
+  "cropModeNormal": {
+    "message": "Free crop"
+  },
+  "cropModeVertical": {
+    "message": "Top & bottom only"
+  },
+  "cropNoCommand": {
+    "message": "No command to copy"
+  },
+  "cropNoteHorizontal": {
+    "message": "[Left & right only] Keep full height"
+  },
+  "cropNoteNormal": {
+    "message": "[Free crop]"
+  },
+  "cropNoteVertical": {
+    "message": "[Top & bottom only] Keep full width"
+  },
+  "cropPointEnd": {
+    "message": "End (bottom-right)"
+  },
+  "cropPointStart": {
+    "message": "Start (top-left)"
+  },
+  "cropSelection": {
+    "message": "Selection:"
+  },
+  "cropSetEnd": {
+    "message": "Set bottom-right corner"
+  },
+  "cropSetStart": {
+    "message": "Set top-left corner"
+  },
+  "cropSizeValue": {
+    "message": "Width: $a$, Height: $b$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      }
+    }
+  },
+  "cropStep1": {
+    "message": "1. Upload video:"
+  },
+  "cropStep2": {
+    "message": "2. Frame time (seconds):"
+  },
+  "cropStep3": {
+    "message": "3. Crop mode:"
+  },
+  "cropStep4": {
+    "message": "4. Point mode:"
+  },
+  "cropStep5": {
+    "message": "5. File directory:"
+  },
+  "cropTitle": {
+    "message": "🎬 Video Crop Tool"
+  },
+  "cropTouchDone": {
+    "message": "Touch selection complete."
+  },
+  "deskBookmarks": {
+    "message": "Bookmarks"
+  },
+  "deskBookmarksGlyph": {
+    "message": "B"
+  },
+  "deskDefault": {
+    "message": "Desktop"
+  },
+  "deskGlyph": {
+    "message": "D"
+  },
+  "deskNumbered": {
+    "message": "Desktop $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "deskPagination": {
+    "message": "Desktop pages"
+  },
+  "deskSwitchAria": {
+    "message": "Switch to $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "desksDesc": {
+    "message": "Swipe left/right, tap the dots, press ← / → or swipe horizontally on a trackpad to switch desktops; long-press an empty area to manage the current desktop."
+  },
+  "dlgAddIcon": {
+    "message": "Add icon"
+  },
+  "dlgBuiltinIcons": {
+    "message": "Built-in icons…"
+  },
+  "dlgCancel": {
+    "message": "Cancel"
+  },
+  "dlgColor": {
+    "message": "Background color (e.g. #3b82f6, blank for transparent)"
+  },
+  "dlgContent": {
+    "message": "Text"
+  },
+  "dlgDeleteDeskDesc": {
+    "message": "All icons in this desktop will also be deleted. This cannot be undone."
+  },
+  "dlgDeleteDeskTitle": {
+    "message": "Delete desktop \"$a$\"",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "dlgDeleteTitle": {
+    "message": "Delete \"$a$\"",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "dlgDeskName": {
+    "message": "Desktop name"
+  },
+  "dlgEditFolder": {
+    "message": "Edit folder"
+  },
+  "dlgEditIcon": {
+    "message": "Edit icon"
+  },
+  "dlgFolderName": {
+    "message": "Folder name"
+  },
+  "dlgFromBookmarks": {
+    "message": "Import from bookmarks…"
+  },
+  "dlgIconNote": {
+    "message": "Icons and URLs are stored only on this device. When the icon is blank, the site favicon is detected automatically (can be disabled in Settings → General); a text icon is shown as a last resort."
+  },
+  "dlgIconPlaceholder": {
+    "message": "Leave blank to auto-detect the site icon"
+  },
+  "dlgIconUrl": {
+    "message": "Icon URL"
+  },
+  "dlgImportBackup": {
+    "message": "Import backup"
+  },
+  "dlgImportBackupDesc": {
+    "message": "This will import $a$ desktop(s) and about $b$ icon(s). Current data will be replaced.",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      }
+    }
+  },
+  "dlgImportBookmarks": {
+    "message": "Import from bookmarks"
+  },
+  "dlgImportBookmarksDesc": {
+    "message": "This will create a \"Bookmarks\" desktop and import $a$ link(s).",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "dlgIrreversible": {
+    "message": "This cannot be undone."
+  },
+  "dlgLetter": {
+    "message": "Text icon (shown when no icon is available)"
+  },
+  "dlgLetterPlaceholder": {
+    "message": "Leave blank to generate"
+  },
+  "dlgName": {
+    "message": "Name"
+  },
+  "dlgNameExample": {
+    "message": "e.g. GitHub"
+  },
+  "dlgNewDesk": {
+    "message": "New desktop"
+  },
+  "dlgNewFolder": {
+    "message": "New folder"
+  },
+  "dlgNewFolderName": {
+    "message": "New folder"
+  },
+  "dlgOk": {
+    "message": "OK"
+  },
+  "dlgOverwriteConfirm": {
+    "message": "This will overwrite local data. Continue?"
+  },
+  "dlgPrivatePwdLabel": {
+    "message": "Access password (unique per folder; cannot be recovered)"
+  },
+  "dlgPrivateTitle": {
+    "message": "Private folder"
+  },
+  "dlgPwdPlaceholder": {
+    "message": "Enter password"
+  },
+  "dlgRenameDesk": {
+    "message": "Rename desktop"
+  },
+  "dlgRenameWidget": {
+    "message": "Rename widget"
+  },
+  "dlgResetAll": {
+    "message": "Reset all data"
+  },
+  "dlgResetAllDesc": {
+    "message": "This clears all desktops, icons, wallpapers, notes and settings. This cannot be undone."
+  },
+  "dlgSave": {
+    "message": "Save"
+  },
+  "dlgSetPrivate": {
+    "message": "Make private folder"
+  },
+  "dlgSize": {
+    "message": "Size"
+  },
+  "dlgSizeLarge": {
+    "message": "Large 2×2"
+  },
+  "dlgSizeStandard": {
+    "message": "Standard 1×1"
+  },
+  "dlgSizeWide": {
+    "message": "Wide 2×1"
+  },
+  "dlgUnlockLabel": {
+    "message": "Enter the password to open this folder"
+  },
+  "dlgUnsetPrivate": {
+    "message": "Remove folder privacy"
+  },
+  "dlgUploadIcon": {
+    "message": "Upload local icon…"
+  },
+  "dlgUrl": {
+    "message": "URL"
+  },
+  "emoAdd": {
+    "message": "➕ Add"
+  },
+  "emoAddTitle": {
+    "message": "Add emoji"
+  },
+  "emoAddedHint": {
+    "message": "Added. Long-press and drag to reposition."
+  },
+  "emoCopied": {
+    "message": "Copied $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "emoCopyHint": {
+    "message": "Long-press an emoji below to copy"
+  },
+  "emoDeleted": {
+    "message": "Deleted $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "emoInputEmpty": {
+    "message": "Please enter an emoji"
+  },
+  "emoInputPlaceholder": {
+    "message": "Type or paste an emoji"
+  },
+  "emoLayoutSaved": {
+    "message": "Layout saved"
+  },
+  "emoReset": {
+    "message": "↺ Reset"
+  },
+  "emoResetConfirm": {
+    "message": "Reset to the default layout? Current changes will be lost."
+  },
+  "emoResetDone": {
+    "message": "Default layout restored"
+  },
+  "emoSave": {
+    "message": "💾 Save"
+  },
+  "emoTrash": {
+    "message": "Remove"
+  },
+  "emptyDeskHint": {
+    "message": "Long-press an empty area to start"
+  },
+  "emptyDeskTitle": {
+    "message": "This desktop is empty"
+  },
+  "engineBaidu": {
+    "message": "Baidu"
+  },
+  "engineBing": {
+    "message": "Bing"
+  },
+  "engineDuckduckgo": {
+    "message": "DuckDuckGo"
+  },
+  "engineGoogle": {
+    "message": "Google"
+  },
+  "engineSo": {
+    "message": "360 Search"
+  },
+  "errBadFormat": {
+    "message": "Invalid data format"
+  },
+  "errBadFormatLoose": {
+    "message": "The data format may be incorrect"
+  },
+  "errDownloadFailed": {
+    "message": "Download failed: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "errInitFailed": {
+    "message": "Initialization error: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "errInvalidBackup": {
+    "message": "Not a valid NeoTab backup file"
+  },
+  "errListFailed": {
+    "message": "Failed to list directory: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "errMkdirFailed": {
+    "message": "Failed to create directory: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "errUnknown": {
+    "message": "Unknown error"
+  },
+  "errUploadFailed": {
+    "message": "Upload failed: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "errUploadFailedMkdir": {
+    "message": "Upload failed: $a$ (tried creating the directory)",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "extDescription": {
+    "message": "Icon launcher, multiple desktops, wallpapers and responsive settings. WebDAV sync."
+  },
+  "extName": {
+    "message": "NeoTab — New Tab"
+  },
+  "finderAria": {
+    "message": "Find icons"
+  },
+  "finderEmpty": {
+    "message": "No matching icons or bookmarks"
+  },
+  "finderPlaceholder": {
+    "message": "Find icons, folders or bookmarks"
+  },
+  "folderEmpty": {
+    "message": "This folder is empty. Drag icons here from the desktop to add them."
+  },
+  "iconServiceDesc": {
+    "message": "Icons are resolved from the site itself first: &lt;link rel=\"icon\"&gt; declared by the page (often SVG / 192px; requires \"High-resolution icon detection\" and site access permission, contacting only that site), apple-touch-icon, then favicon.ico (≥64px is accepted immediately; smaller ones keep trying public services and use the sharpest result), followed by the browser's local icon cache. Nothing is uploaded. When \"Fallback to public icon services\" is on, the domain is sent to api.iowen.cn / api.xinac.net / icons.duckduckgo.com only if all earlier sources fail. You can also re-resolve a single icon from its context menu, or set an icon URL / upload a local image when editing."
+  },
+  "itemBookmarkSub": {
+    "message": "Bookmark · $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "itemUntitled": {
+    "message": "Untitled"
+  },
+  "maskLabel": {
+    "message": "Dim overlay"
+  },
+  "menuAddToFolder": {
+    "message": "Add icon to folder"
+  },
+  "menuAddWidget": {
+    "message": "Add widget"
+  },
+  "menuBackup": {
+    "message": "Backup"
+  },
+  "menuCopyNameUrl": {
+    "message": "Copy name and URL"
+  },
+  "menuDelete": {
+    "message": "Delete"
+  },
+  "menuDeleteDesk": {
+    "message": "Delete desktop"
+  },
+  "menuEdit": {
+    "message": "Edit"
+  },
+  "menuMoveDown": {
+    "message": "Move down"
+  },
+  "menuMoveUp": {
+    "message": "Move up"
+  },
+  "menuOpen": {
+    "message": "Open"
+  },
+  "menuReResolveIcon": {
+    "message": "Re-resolve site icon"
+  },
+  "menuRemoveFromFolder": {
+    "message": "Remove from folder"
+  },
+  "menuRename": {
+    "message": "Rename"
+  },
+  "menuSettings": {
+    "message": "Settings"
+  },
+  "menuSwitchToDesk": {
+    "message": "Switch to this desktop"
+  },
+  "menuWidgetCalendar": {
+    "message": "Calendar widget"
+  },
+  "menuWidgetTodo": {
+    "message": "Tasks widget"
+  },
+  "metaTitle": {
+    "message": "NeoTab · New Tab"
+  },
+  "notesAutoSaved": {
+    "message": "Auto-saved"
+  },
+  "notesPlaceholder": {
+    "message": "Jot something down…"
+  },
+  "notesSaved": {
+    "message": "Auto-saved"
+  },
+  "notesSaving": {
+    "message": "Saving…"
+  },
+  "notesTitle": {
+    "message": "Notes"
+  },
+  "openSettings": {
+    "message": "Open settings"
+  },
+  "optAutoIcon": {
+    "message": "Auto-detect site icons"
+  },
+  "optClock24": {
+    "message": "24-hour clock"
+  },
+  "optClockShow": {
+    "message": "Show time and date"
+  },
+  "optEngine": {
+    "message": "Default search engine"
+  },
+  "optHtmlIcon": {
+    "message": "High-resolution icon detection"
+  },
+  "optIconBlank": {
+    "message": "Open icon links in a new tab"
+  },
+  "optIconService": {
+    "message": "Fallback to public icon services"
+  },
+  "optLang": {
+    "message": "Interface language"
+  },
+  "optLangAuto": {
+    "message": "Follow browser (auto)"
+  },
+  "optLangDesc": {
+    "message": "Stored in config and synced to all devices via backup / WebDAV."
+  },
+  "optNotesShow": {
+    "message": "Show notes button"
+  },
+  "optSearchBlank": {
+    "message": "Open search results in a new tab"
+  },
+  "optSearchShow": {
+    "message": "Show search bar"
+  },
+  "resetAllDesc": {
+    "message": "Clear all desktops, icons and wallpapers and return to the initial state. This cannot be undone."
+  },
+  "resetWallpaper": {
+    "message": "Reset wallpaper"
+  },
+  "searchGo": {
+    "message": "Search"
+  },
+  "searchPlaceholder": {
+    "message": "Search the web, or press Ctrl / Command + F to find an icon"
+  },
+  "settingsAria": {
+    "message": "Settings"
+  },
+  "settingsNavAria": {
+    "message": "Settings categories"
+  },
+  "switchEngine": {
+    "message": "Switch search engine"
+  },
+  "syncDesc": {
+    "message": "Export as a JSON file; import only accepts backups created by NeoTab. Below is optional WebDAV cloud backup and multi-device sync."
+  },
+  "tabGeneral": {
+    "message": "General"
+  },
+  "tabIcon": {
+    "message": "Icons"
+  },
+  "tabSync": {
+    "message": "Sync"
+  },
+  "tabWallpaper": {
+    "message": "Wallpaper"
+  },
+  "tileNewFolder": {
+    "message": "New folder"
+  },
+  "toastBackupExported": {
+    "message": "Backup exported"
+  },
+  "toastBookmarksExtOnly": {
+    "message": "Bookmark import is only available in the browser extension"
+  },
+  "toastBookmarksImported": {
+    "message": "Imported $a$ bookmark(s)",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastBookmarksReadFailed": {
+    "message": "Failed to read bookmarks"
+  },
+  "toastBuiltinAdded": {
+    "message": "Added \"$a$\" to the current desktop",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastCopied": {
+    "message": "Copied"
+  },
+  "toastDeskCreated": {
+    "message": "Desktop \"$a$\" created",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastEmptyContent": {
+    "message": "Content cannot be empty"
+  },
+  "toastEngine": {
+    "message": "Search engine: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastHtmlIconEnabled": {
+    "message": "High-resolution icon detection enabled"
+  },
+  "toastHtmlIconExtOnly": {
+    "message": "High-resolution detection is only available in the extension"
+  },
+  "toastIconLoaded": {
+    "message": "Icon loaded; click Save to apply"
+  },
+  "toastIconsCleared": {
+    "message": "Icon cache cleared and re-resolved"
+  },
+  "toastImportDone": {
+    "message": "Import complete: $a$ desktop(s)",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastImportFailed": {
+    "message": "Import failed: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastKeepOneDesk": {
+    "message": "At least one desktop must remain"
+  },
+  "toastNeedName": {
+    "message": "Please enter a name"
+  },
+  "toastNeedPwd": {
+    "message": "Password cannot be empty"
+  },
+  "toastNeedUrl": {
+    "message": "Please enter a URL"
+  },
+  "toastNoBookmarks": {
+    "message": "No bookmarks found"
+  },
+  "toastPickImage": {
+    "message": "Please choose an image file"
+  },
+  "toastPrivateSet": {
+    "message": "Folder is now private"
+  },
+  "toastPrivateUnset": {
+    "message": "Folder privacy removed"
+  },
+  "toastProcessingWallpaper": {
+    "message": "Processing wallpaper…"
+  },
+  "toastReResolving": {
+    "message": "Re-resolving icon…"
+  },
+  "toastResetDone": {
+    "message": "Restored to initial state"
+  },
+  "toastSiteAccessNeeded": {
+    "message": "Site access permission is required to read high-resolution icons declared by pages"
+  },
+  "toastStorageWriteFailed": {
+    "message": "Failed to write local storage; changes apply to this session only"
+  },
+  "toastWallpaperApplied": {
+    "message": "Wallpaper applied"
+  },
+  "toastWallpaperFailed": {
+    "message": "Failed to read wallpaper: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastWallpaperReset": {
+    "message": "Default wallpaper restored"
+  },
+  "toastWrongPwd": {
+    "message": "Incorrect password"
+  },
+  "wallDusk": {
+    "message": "Dusk"
+  },
+  "wallForest": {
+    "message": "Forest"
+  },
+  "wallGraphite": {
+    "message": "Graphite"
+  },
+  "wallNebula": {
+    "message": "Nebula"
+  },
+  "wallOcean": {
+    "message": "Ocean"
+  },
+  "wallPeach": {
+    "message": "Sunset Glow"
+  },
+  "wallpaperDesc": {
+    "message": "Pick a local image to apply it automatically, or tap one of the built-in backgrounds below."
+  },
+  "webdavBackingUp": {
+    "message": "Backing up…"
+  },
+  "webdavBackupCloud": {
+    "message": "Back up to cloud"
+  },
+  "webdavBackupFailed": {
+    "message": "Backup failed: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavBackupSuccess": {
+    "message": "Backup complete: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavConfigFirstList": {
+    "message": "Configure the server URL first"
+  },
+  "webdavConfigSaved": {
+    "message": "Settings saved"
+  },
+  "webdavConnectFailed": {
+    "message": "Connection failed: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavConnected": {
+    "message": "Connected"
+  },
+  "webdavConnecting": {
+    "message": "Connecting…"
+  },
+  "webdavDeleteAction": {
+    "message": "Delete"
+  },
+  "webdavDeleteConfirm": {
+    "message": "This will delete cloud backup \"$a$\". Continue?",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavDeleteFailed": {
+    "message": "Delete failed: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavDeleted": {
+    "message": "Deleted"
+  },
+  "webdavEmptyList": {
+    "message": "No cloud backups"
+  },
+  "webdavErr401": {
+    "message": "Authentication failed (401): check your username/password (Jianguoyun requires an app password from \"Security Options\" on the web, not your login password). If the URL redirects, enter the final https address directly."
+  },
+  "webdavErr403": {
+    "message": "Access denied (403): make sure this account has read/write permission on the directory"
+  },
+  "webdavErrRedirect": {
+    "message": "A cross-origin redirect stripped the authorization header. Set the server URL to: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavListHead": {
+    "message": "Cloud backups (keeps the latest $a$ automatic backups; manual backups are never removed)",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavListReadFailed": {
+    "message": "Failed to load: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavLoading": {
+    "message": "Loading…"
+  },
+  "webdavNoAccess": {
+    "message": "Access permission not granted"
+  },
+  "webdavNoCloudBackup": {
+    "message": "No cloud backups yet"
+  },
+  "webdavNoNewBackup": {
+    "message": "No newer cloud backups"
+  },
+  "webdavNoPermission": {
+    "message": "Permission to access the WebDAV server was not granted"
+  },
+  "webdavNotLoaded": {
+    "message": "Not loaded yet"
+  },
+  "webdavPwdLabel": {
+    "message": "Password (app password)"
+  },
+  "webdavRefresh": {
+    "message": "Refresh"
+  },
+  "webdavRestoreAction": {
+    "message": "Restore"
+  },
+  "webdavRestoreFailed": {
+    "message": "Restore failed: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavRestoreSuccess": {
+    "message": "Restore complete; reloading…"
+  },
+  "webdavRestoring": {
+    "message": "Restoring…"
+  },
+  "webdavSaveConfig": {
+    "message": "Save settings"
+  },
+  "webdavSavedNoAccess": {
+    "message": "Saved, but site access was not granted; the connection may fail"
+  },
+  "webdavServerLabel": {
+    "message": "Server URL"
+  },
+  "webdavServerPlaceholder": {
+    "message": "https://dav.jianguoyun.com/dav/"
+  },
+  "webdavSetServerFirst": {
+    "message": "Configure the WebDAV server URL first"
+  },
+  "webdavSyncFailed": {
+    "message": "Sync failed: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavSyncSuccess": {
+    "message": "Sync complete"
+  },
+  "webdavTestConn": {
+    "message": "Test connection"
+  },
+  "webdavTitle": {
+    "message": "WebDAV"
+  },
+  "webdavUrlScheme": {
+    "message": "Server URL must start with http(s)://"
+  },
+  "webdavUserLabel": {
+    "message": "Username"
+  },
+  "widgetAddTodo": {
+    "message": "+ Add task"
+  },
+  "widgetCalendar": {
+    "message": "Calendar"
+  },
+  "widgetTodayHeader": {
+    "message": "$a$-$b$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      }
+    }
+  },
+  "widgetTodo": {
+    "message": "Tasks"
+  }
+}

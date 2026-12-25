@@ -64,9 +64,9 @@
     const year = now.getFullYear(), month = now.getMonth();
     const first = new Date(year, month, 1).getDay();
     const days = new Date(year, month + 1, 0).getDate();
-    host.appendChild(U.el('div', { class: 'widget-title', text: year + ' 年 ' + (month + 1) + ' 月' }));
+    host.appendChild(U.el('div', { class: 'widget-title', text: NT.i18n.t('widgetTodayHeader', [year, month + 1]) }));
     const cal = U.el('div', { class: 'widget-cal' });
-    ['日', '一', '二', '三', '四', '五', '六'].forEach(function (w) { cal.appendChild(U.el('span', { text: w })); });
+    ['calSun', 'calMon', 'calTue', 'calWed', 'calThu', 'calFri', 'calSat'].forEach(function (k) { cal.appendChild(U.el('span', { text: NT.i18n.t(k) })); });
     for (let i = 0; i < first; i++) cal.appendChild(U.el('span', { text: '' }));
     for (let d = 1; d <= days; d++) cal.appendChild(U.el(d === now.getDate() ? 'b' : 'span', { text: String(d) }));
     host.appendChild(cal);
@@ -88,10 +88,10 @@
       list.appendChild(label);
     });
     host.appendChild(list);
-    const add = U.el('button', { class: 'text-btn', type: 'button', text: '+ 添加待办' });
+    const add = U.el('button', { class: 'text-btn', type: 'button', text: NT.i18n.t('widgetAddTodo') });
     add.addEventListener('click', function (e) {
       e.stopPropagation();
-      NT.dialogs.prompt('添加待办', '内容', '', function (text) {
+      NT.dialogs.prompt(NT.i18n.t('widgetAddTodo').replace(/^\+\s*/, ''), NT.i18n.t('dlgContent'), '', function (text) {
         NT.state.data.todos.push({ text: text, done: false });
         NT.state.changed({ grid: true });
       });
@@ -524,7 +524,7 @@
         return true;
       }
       if (d.type === 'folder') return false;
-      const folder = { id: U.uid(), type: 'folder', title: '新建文件夹', size: '1x1', children: [t, d] };
+      const folder = { id: U.uid(), type: 'folder', title: NT.i18n.t('tileNewFolder'), size: '1x1', children: [t, d] };
       // 先删被拖项、再删目标项且各自现算下标：两个下标若在 splice 前一并算好，
       // 前面删掉一个元素会让后面那个整体偏移 1，splice 删错邻居，导致被拖项
       // 既进了文件夹又残留在桌面（同 id 双份，删除时还会删错对象）。

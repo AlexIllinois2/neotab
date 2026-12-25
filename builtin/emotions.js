@@ -304,7 +304,7 @@ function bindEmoji(el, id){
     if(drag.overTrash){
       const ch = it.ch;
       items = items.filter(i=>i.id!==id);
-      el.remove(); toast("已删除 "+ch); save();
+      el.remove(); toast(NT.i18n.t("emoDeleted", [ch])); save();
       return;
     }
     if(drag.origin!=null){
@@ -413,10 +413,10 @@ async function copyEmoji(ch){
   if(navigator.clipboard && navigator.clipboard.writeText){
     try{
       await navigator.clipboard.writeText(ch);
-      toast("已复制 "+ch); return;
+      toast(NT.i18n.t("emoCopied", [ch])); return;
     }catch(e){/* 落到兜底 */}
   }
-  if(copyTextFallback(ch)){ toast("已复制 "+ch); return; }
+  if(copyTextFallback(ch)){ toast(NT.i18n.t("emoCopied", [ch])); return; }
   manualCopy(ch);
 }
 function copyTextFallback(text){
@@ -492,14 +492,14 @@ function toast(msg){
 document.getElementById("btnAdd").addEventListener("click", ()=>{
   emoIn.value=""; overlay.classList.add("show"); emoIn.focus();
 });
-document.getElementById("btnSave").addEventListener("click", ()=>{ save(); toast("布局已保存"); });
+document.getElementById("btnSave").addEventListener("click", ()=>{ save(); toast(NT.i18n.t("emoLayoutSaved")); });
 document.getElementById("btnReset").addEventListener("click", ()=>{
-  if(!confirm("恢复默认布局？当前修改将丢失")) return;
+  if(!confirm(NT.i18n.t("emoResetConfirm"))) return;
   localStorage.removeItem(LS_KEY);
   LS_LEGACY.forEach(k=>localStorage.removeItem(k));
   items = defChs.map((ch,i)=>({ id:i+1, ch, slot:i, x:null, y:null }));
   nextId = items.length+1;
-  renderItems(); save(); toast("已恢复默认布局");
+  renderItems(); save(); toast(NT.i18n.t("emoResetDone"));
 });
 document.getElementById("dlgOk").addEventListener("click", addEmoji);
 document.getElementById("dlgCancel").addEventListener("click", ()=>overlay.classList.remove("show"));
@@ -510,13 +510,13 @@ emoIn.addEventListener("keydown", e=>{
 });
 function addEmoji(){
   const ch = emoIn.value.trim();
-  if(!ch){ toast("请输入表情"); return; }
+  if(!ch){ toast(NT.i18n.t("emoInputEmpty")); return; }
   overlay.classList.remove("show");
   const id = nextId++;
   const p = addPosition();
   items.push({ id, ch, slot:p.slot, x:p.x!=null?p.x:null, y:p.y!=null?p.y:null });
   renderItems(id); save();
-  toast("已添加，可长按拖动换位");
+  toast(NT.i18n.t("emoAddedHint"));
 }
 stage.addEventListener("contextmenu", e=>e.preventDefault());
 window.addEventListener("resize", relayout);

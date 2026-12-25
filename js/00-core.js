@@ -147,8 +147,8 @@
   }
 
   function formatDate(date) {
-    const week = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-    return (date.getMonth() + 1) + ' 月 ' + date.getDate() + ' 日 · ' + week[date.getDay()];
+    const tag = (NT.i18n && NT.i18n.bcp47()) || undefined;
+    return new Intl.DateTimeFormat(tag, { month: 'long', day: 'numeric', weekday: 'long' }).format(date);
   }
 
   const listeners = {};

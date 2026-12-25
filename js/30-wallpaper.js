@@ -5,14 +5,13 @@
   'use strict';
   const NT = global.NT;
   const U = NT.util;
-
   const PRESETS = [
-    { id: 'nebula', name: '星云', css: 'url("assets/wallpaper-default.svg")' },
-    { id: 'dusk', name: '暮色', css: 'linear-gradient(135deg, #241b3a 0%, #6b3f6e 48%, #d08a6a 100%)' },
-    { id: 'ocean', name: '深海', css: 'linear-gradient(160deg, #041c32 0%, #0a4a68 52%, #14a0a8 100%)' },
-    { id: 'forest', name: '松林', css: 'linear-gradient(145deg, #10241d 0%, #1f5139 55%, #8fae72 100%)' },
-    { id: 'graphite', name: '石墨', css: 'linear-gradient(140deg, #16181d 0%, #333944 60%, #565c68 100%)' },
-    { id: 'peach', name: '暖霞', css: 'linear-gradient(135deg, #3a2360 0%, #a6467d 50%, #f3a26c 100%)' }
+    { id: 'nebula', nameKey: 'wallNebula', css: 'url("assets/wallpaper-default.svg")' },
+    { id: 'dusk', nameKey: 'wallDusk', css: 'linear-gradient(135deg, #241b3a 0%, #6b3f6e 48%, #d08a6a 100%)' },
+    { id: 'ocean', nameKey: 'wallOcean', css: 'linear-gradient(160deg, #041c32 0%, #0a4a68 52%, #14a0a8 100%)' },
+    { id: 'forest', nameKey: 'wallForest', css: 'linear-gradient(145deg, #10241d 0%, #1f5139 55%, #8fae72 100%)' },
+    { id: 'graphite', nameKey: 'wallGraphite', css: 'linear-gradient(140deg, #16181d 0%, #333944 60%, #565c68 100%)' },
+    { id: 'peach', nameKey: 'wallPeach', css: 'linear-gradient(135deg, #3a2360 0%, #a6467d 50%, #f3a26c 100%)' }
   ];
 
   let uploaded = null;
@@ -67,9 +66,9 @@
 
   async function useFile(file) {
     if (!file) return;
-    if (!/^image\//.test(file.type)) { U.toast('请选择图片文件', true); return; }
+    if (!/^image\//.test(file.type)) { U.toast(NT.i18n.t('toastPickImage'), true); return; }
     try {
-      U.toast('正在处理壁纸…');
+      U.toast(NT.i18n.t('toastProcessingWallpaper'));
       const data = await U.compressImage(file, 1920, 0.86);
       await NT.blobs.set('wallpaper', data);
       uploaded = data;
@@ -79,9 +78,9 @@
       cfg.preset = '';
       cfg.name = file.name;
       NT.state.changed({ wallpaper: true });
-      U.toast('壁纸已应用');
+      U.toast(NT.i18n.t('toastWallpaperApplied'));
     } catch (e) {
-      U.toast('壁纸读取失败：' + (e && e.message ? e.message : '未知错误'), true);
+      U.toast(NT.i18n.t('toastWallpaperFailed', [e && e.message ? e.message : NT.i18n.t('errUnknown')]), true);
     }
   }
 
@@ -111,7 +110,7 @@
     uploaded = null;
     NT.blobs.remove('wallpaper').catch(function () {});
     NT.state.changed({ wallpaper: true });
-    U.toast('已恢复默认壁纸');
+    U.toast(NT.i18n.t('toastWallpaperReset'));
   }
 
   function setBlur(value) { config().blur = U.clamp(Number(value), 0, 40); NT.state.changed({ wallpaper: true }); }
@@ -122,7 +121,7 @@
     if (!row) return;
     PRESETS.forEach(function (preset) {
       const node = U.el('button', {
-        type: 'button', class: 'preset', title: preset.name, 'data-preset': preset.id,
+        type: 'button', class: 'preset', title: NT.i18n.t(preset.nameKey), 'data-preset': preset.id,
         style: 'background:' + preset.css,
         onclick: function () { setPreset(preset.id); }
       });

@@ -18,7 +18,6 @@
   'use strict';
 
   const NT = window.NT;
-
   /* ---- constants ---------------------------------------------------------- */
   const SETTINGS_KEY = 'webdavConfig';
   const BACKUP_DIR = 'neotab-backup';
@@ -57,13 +56,13 @@
 
   function explainFailure(res, url) {
     if (res.status === 401) {
-      return '认证失败(401)：请检查用户名/密码是否正确（坚果云需在网页端「安全选项」生成应用密码，不能用登录密码）；若地址有重定向请直接填写最终 https 地址';
+      return NT.i18n.t('webdavErr401');
     }
-    if (res.status === 403) return '无访问权限(403)：请确认该账号对此目录有读写权限';
+    if (res.status === 403) return NT.i18n.t('webdavErr403');
     if (res.redirected && url) {
       try {
         if (new URL(res.url).origin !== new URL(url).origin) {
-          return '服务器发生跨域重定向导致认证头被浏览器剥离，请把服务器地址改为：' + res.url;
+          return NT.i18n.t('webdavErrRedirect', [res.url]);
         }
       } catch (e) { /* unparsable location: keep the status below */ }
     }
@@ -111,7 +110,7 @@
   async function getFile(path) {
     const url = joinUrl(getConfig().url, path);
     const res = await sendDav(url, 'GET');
-    if (!res.ok) throw new Error('下载失败: ' + explainFailure(res, url));
+    if (!res.ok) throw new Error(NT.i18n.t('errDownloadFailed', [explainFailure(res, url)]));
     return res.text();
   }
 
@@ -126,7 +125,7 @@
     if (!/\/$/.test(url)) url += '/';
     const res = await sendDav(url, 'MKCOL');
     if (res.ok || res.status === 405) return res; // 405 means it already exists
-    throw new Error('创建目录失败: ' + explainFailure(res, url));
+    throw new Error(NT.i18n.t('errMkdirFailed', [explainFailure(res, url)]));
   }
 
   async function ensureDirectory() {
@@ -143,7 +142,7 @@
       Depth: '1', 'Content-Type': 'application/xml'
     });
     if (res.status === 404) return [];
-    if (!res.ok && res.status !== 207) throw new Error('读取目录失败: ' + explainFailure(res, url));
+    if (!res.ok && res.status !== 207) throw new Error(NT.i18n.t('errListFailed', [explainFailure(res, url)]));
 
     const doc = new DOMParser().parseFromString(await res.text(), 'application/xml');
     const nodes = Array.prototype.slice.call(doc.getElementsByTagName('*'));
@@ -174,9 +173,9 @@
       await ensureDirectory();
       res = await putFile(path, content);
       if (res.ok) return res;
-      throw new Error('上传失败: ' + explainFailure(res, url) + '（已尝试创建目录）');
+      throw new Error(NT.i18n.t('errUploadFailedMkdir', [explainFailure(res, url)]));
     }
-    if (!res.ok) throw new Error('上传失败: ' + explainFailure(res, url));
+    if (!res.ok) throw new Error(NT.i18n.t('errUploadFailed', [explainFailure(res, url)]));
     return res;
   }
 
@@ -252,11 +251,11 @@
     const isAuto = kind === 'auto';
     const cfg = getConfig();
     if (!cfg.url) {
-      if (!silent) setStatus('请先配置 WebDAV 服务器地址', 'error');
+      if (!silent) setStatus(NT.i18n.t('webdavSetServerFirst'), 'error');
       return false;
     }
     if (!(await requestHostPermission(cfg.url))) {
-      if (!silent) setStatus('未授予访问 WebDAV 服务器的权限', 'error');
+      if (!silent) setStatus(NT.i18n.t('webdavNoPermission'), 'error');
       return false;
     }
 
@@ -268,7 +267,7 @@
       saveConfig(cfg);
       return true;
     }
-    if (!silent) setStatus('正在备份数据…');
+    if (!silent) setStatus(NT.i18n.t('webdavBackingUp'));
 
     const payload = {
       _neotabWebdav: 1,
@@ -289,13 +288,13 @@
       delete cfg.dirty;
       saveConfig(cfg);
       if (!silent) {
-        setStatus('备份成功：' + name, 'success');
+        setStatus(NT.i18n.t('webdavBackupSuccess', [name]), 'success');
         await refreshList();
       }
       return true;
     } catch (e) {
       console.error('[webdav] 备份失败', e);
-      if (!silent) setStatus('备份失败：' + e.message, 'error');
+      if (!silent) setStatus(NT.i18n.t('webdavBackupFailed', [e.message]), 'error');
       // dirty 保持不变：下次改动或下次启动时会重试。
       return false;
     }
@@ -306,28 +305,28 @@
     const cfg = getConfig();
     if (!cfg.url) return;
     if (!(await requestHostPermission(cfg.url))) {
-      return setStatus('未授予访问 WebDAV 服务器的权限', 'error');
+      return setStatus(NT.i18n.t('webdavNoPermission'), 'error');
     }
-    if (!confirm('此操作将会覆盖本地数据，是否继续？')) return;
-    setStatus('正在恢复数据…');
+    if (!confirm(NT.i18n.t('dlgOverwriteConfirm'))) return;
+    setStatus(NT.i18n.t('webdavRestoring'));
     try {
       const obj = JSON.parse(await getFile(BACKUP_DIR + '/' + name));
       const data = obj && obj._neotabWebdav ? obj.data : obj;
       // A cheap sanity check only; the state layer does the full decode.
       const looksLikeBackup = !!data && typeof data === 'object' &&
         data.format === 'neotab' && Array.isArray(data.desks);
-      if (!looksLikeBackup) throw new Error('数据格式可能不正确');
+      if (!looksLikeBackup) throw new Error(NT.i18n.t('errBadFormatLoose'));
 
       applyData(data);
       // Move the watermark to this snapshot so startup does not apply it again.
       const next = getConfig();
       next.lastSync = obj._neotabWebdav ? (obj._time || Date.now()) : Date.now();
       saveConfig(next);
-      setStatus('恢复成功，即将刷新页面…', 'success');
+      setStatus(NT.i18n.t('webdavRestoreSuccess'), 'success');
       setTimeout(() => location.reload(), 800);
     } catch (e) {
       console.error('[webdav] 恢复失败', e);
-      setStatus('恢复失败：' + e.message, 'error');
+      setStatus(NT.i18n.t('webdavRestoreFailed', [e.message]), 'error');
     }
   }
 
@@ -342,7 +341,7 @@
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(explainFailure(res, url));
     const obj = JSON.parse(await res.text());
-    if (!obj || !obj._neotabWebdav || !obj.data) throw new Error('数据格式不正确');
+    if (!obj || !obj._neotabWebdav || !obj.data) throw new Error(NT.i18n.t('errBadFormat'));
     return { time: obj._time || 0, data: obj.data };
   }
 
@@ -350,17 +349,17 @@
     const cfg = getConfig();
     if (!cfg.url) return false;
     if (!(await requestHostPermission(cfg.url))) {
-      if (manual) showToast('未授予访问 WebDAV 服务器的权限', 'close');
+      if (manual) showToast(NT.i18n.t('webdavNoPermission'), 'close');
       return false;
     }
     try {
       const latest = await fetchLatest();
       if (!latest) {
-        if (manual) showToast('云端暂无备份', 'close');
+        if (manual) showToast(NT.i18n.t('webdavNoCloudBackup'), 'close');
         return false;
       }
       if (latest.time <= (cfg.lastSync || 0)) {
-        if (manual) showToast('云端无新备份', 'close');
+        if (manual) showToast(NT.i18n.t('webdavNoNewBackup'), 'close');
         return false;
       }
       // Cloud copy is newer (possibly from another device): apply it locally.
@@ -370,11 +369,11 @@
       const next = getConfig();
       next.lastSync = latest.time;
       saveConfig(next);
-      showToast('同步成功', 'check');
+      showToast(NT.i18n.t('webdavSyncSuccess'), 'check');
       return true;
     } catch (e) {
       console.warn('[webdav] 同步检查失败', e);
-      if (manual) showToast('同步失败：' + (e.message || '未知错误'), 'close');
+      if (manual) showToast(NT.i18n.t('webdavSyncFailed', [e.message || NT.i18n.t('errUnknown')]), 'close');
       return false;
     }
   }
@@ -469,28 +468,29 @@
     wrap.className = 'neotab-webdav-mask';
     wrap.innerHTML = `
       <div class="neotab-webdav-dialog">
-        <div class="wd-title">WebDAV<span class="wd-close" title="关闭">×</span></div>
+        <div class="wd-title">__MSG_webdavTitle__<span class="wd-close" title="__MSG_close__">×</span></div>
         <div class="wd-section">
-          <label>服务器地址</label>
-          <input class="wd-url" type="text" placeholder="https://dav.jianguoyun.com/dav/">
+          <label>__MSG_webdavServerLabel__</label>
+          <input class="wd-url" type="text" placeholder="__MSG_webdavServerPlaceholder__">
           <div class="wd-row">
-            <div class="wd-col"><label>用户名</label><input class="wd-user" type="text" autocomplete="off"></div>
-            <div class="wd-col"><label>密码（应用密码）</label><input class="wd-pass" type="password" autocomplete="new-password"></div>
+            <div class="wd-col"><label>__MSG_webdavUserLabel__</label><input class="wd-user" type="text" autocomplete="off"></div>
+            <div class="wd-col"><label>__MSG_webdavPwdLabel__</label><input class="wd-pass" type="password" autocomplete="new-password"></div>
           </div>
           <div class="wd-row">
-            <button class="wd-btn wd-save">保存配置</button>
-            <button class="wd-btn wd-test">测试连接</button>
+            <button class="wd-btn wd-save">__MSG_webdavSaveConfig__</button>
+            <button class="wd-btn wd-test">__MSG_webdavTestConn__</button>
           </div>
         </div>
         <div class="wd-section wd-actions">
-          <button class="wd-btn wd-primary wd-backup">备份到云端</button>
+          <button class="wd-btn wd-primary wd-backup">__MSG_webdavBackupCloud__</button>
         </div>
         <div class="wd-section">
-          <div class="wd-list-head">云端备份（自动备份保留 ${AUTO_KEEP_LIMIT} 份，手动备份不清理）<button class="wd-btn wd-sm wd-refresh">刷新</button></div>
-          <div class="wd-list"><div class="wd-empty">尚未加载</div></div>
+          <div class="wd-list-head">${NT.i18n.t('webdavListHead', [AUTO_KEEP_LIMIT])}<button class="wd-btn wd-sm wd-refresh">${NT.i18n.t('webdavRefresh')}</button></div>
+          <div class="wd-list"><div class="wd-empty">${NT.i18n.t('webdavNotLoaded')}</div></div>
         </div>
         <div class="wd-status"></div>
       </div>`;
+    NT.i18n.applyDom(wrap);
     document.body.appendChild(wrap);
     dialogNode = wrap;
 
@@ -502,7 +502,7 @@
     const readForm = () => {
       const url = q('.wd-url').value.trim() || DEFAULT_URL;
       if (!/^https?:\/\//.test(url)) {
-        setStatus('服务器地址需以 http(s):// 开头', 'error');
+        setStatus(NT.i18n.t('webdavUrlScheme'), 'error');
         return null;
       }
       const cfg = getConfig();
@@ -516,9 +516,9 @@
     q('.wd-save').addEventListener('click', async () => {
       const cfg = readForm();
       if (!cfg) return;
-      setStatus('配置已保存', 'success');
+      setStatus(NT.i18n.t('webdavConfigSaved'), 'success');
       if (!(await requestHostPermission(cfg.url))) {
-        setStatus('已保存，但未授予该站点访问权限，可能无法连接', 'error');
+        setStatus(NT.i18n.t('webdavSavedNoAccess'), 'error');
       }
       await refreshList();
     });
@@ -526,14 +526,14 @@
     q('.wd-test').addEventListener('click', async () => {
       const cfg = readForm();
       if (!cfg) return;
-      if (!(await requestHostPermission(cfg.url))) return setStatus('未授予访问权限', 'error');
-      setStatus('正在连接…');
+      if (!(await requestHostPermission(cfg.url))) return setStatus(NT.i18n.t('webdavNoAccess'), 'error');
+      setStatus(NT.i18n.t('webdavConnecting'));
       try {
         await ensureDirectory();
-        setStatus('连接成功', 'success');
+        setStatus(NT.i18n.t('webdavConnected'), 'success');
         await refreshList();
       } catch (e) {
-        setStatus('连接失败：' + e.message, 'error');
+        setStatus(NT.i18n.t('webdavConnectFailed', [e.message]), 'error');
       }
     });
 
@@ -546,11 +546,11 @@
       if (e.target.classList.contains('wd-restore')) {
         restore(name);
       } else if (e.target.classList.contains('wd-del')) {
-        if (!confirm('此操作将会删除云端备份数据 ' + name + '，是否继续？')) return;
+        if (!confirm(NT.i18n.t('webdavDeleteConfirm', [name]))) return;
         deleteFile(BACKUP_DIR + '/' + name).then(() => {
-          setStatus('删除成功', 'success');
+          setStatus(NT.i18n.t('webdavDeleted'), 'success');
           refreshList();
-        }).catch((err) => setStatus('删除失败：' + err.message, 'error'));
+        }).catch((err) => setStatus(NT.i18n.t('webdavDeleteFailed', [err.message]), 'error'));
       }
     });
   }
@@ -559,25 +559,25 @@
     if (!dialogNode) return;
     const listEl = dialogNode.querySelector('.wd-list');
     if (!getConfig().url) {
-      listEl.innerHTML = '<div class="wd-empty">请先配置服务器地址</div>';
+      listEl.innerHTML = '<div class="wd-empty">' + NT.i18n.t('webdavConfigFirstList') + '</div>';
       return;
     }
-    listEl.innerHTML = '<div class="wd-empty">加载中…</div>';
+    listEl.innerHTML = '<div class="wd-empty">' + NT.i18n.t('webdavLoading') + '</div>';
     try {
       const files = (await davList(BACKUP_DIR)).sort((a, b) => b.time - a.time);
       if (!files.length) {
-        listEl.innerHTML = '<div class="wd-empty">暂无云端备份</div>';
+        listEl.innerHTML = '<div class="wd-empty">' + NT.i18n.t('webdavEmptyList') + '</div>';
         return;
       }
       listEl.innerHTML = files.map((f) => {
-        const t = f.time ? new Date(f.time).toLocaleString('zh-CN', { hour12: false }) : '-';
+        const t = f.time ? new Date(f.time).toLocaleString(NT.i18n.bcp47(), { hour12: false }) : '-';
         return '<div class="wd-item"><span class="wd-item-name" title="' + escapeHtml(f.name) + '">' + escapeHtml(f.name) + '</span>' +
           '<span class="wd-item-time">' + escapeHtml(t) + '</span>' +
-          '<span class="wd-restore" data-name="' + escapeHtml(f.name) + '">恢复</span>' +
-          '<span class="wd-del" data-name="' + escapeHtml(f.name) + '">删除</span></div>';
+          '<span class="wd-restore" data-name="' + escapeHtml(f.name) + '">' + NT.i18n.t('webdavRestoreAction') + '</span>' +
+          '<span class="wd-del" data-name="' + escapeHtml(f.name) + '">' + NT.i18n.t('webdavDeleteAction') + '</span></div>';
       }).join('');
     } catch (e) {
-      listEl.innerHTML = '<div class="wd-empty">读取失败：' + escapeHtml(e.message) + '</div>';
+      listEl.innerHTML = '<div class="wd-empty">' + NT.i18n.t('webdavListReadFailed', [escapeHtml(e.message)]) + '</div>';
     }
   }
 

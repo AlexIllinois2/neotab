@@ -62,9 +62,9 @@ button:hover{background:#eef1f6}
 </head>
 <body>
 <div id="bar">
-  <button id="btnAdd">➕ 添加</button>
-  <button id="btnSave">💾 保存</button>
-  <button id="btnReset">↺ 重置</button>
+  <button id="btnAdd">__MSG_emoAdd__</button>
+  <button id="btnSave">__MSG_emoSave__</button>
+  <button id="btnReset">__MSG_emoReset__</button>
 </div>
 <main id="stage">
   <div id="world">
@@ -72,26 +72,27 @@ button:hover{background:#eef1f6}
     <div id="halo"></div>
   </div>
 </main>
-<div id="trash">🗑️<span>移除</span></div>
+<div id="trash">🗑️<span>__MSG_emoTrash__</span></div>
 <div id="toast"></div>
 <div id="copyOverlay">
   <div class="dialog">
-    <h3>长按下方表情复制</h3>
+    <h3>__MSG_emoCopyHint__</h3>
     <input id="copyInput" readonly>
-    <div class="row"><button id="copyClose" class="primary">关闭</button></div>
+    <div class="row"><button id="copyClose" class="primary">__MSG_close__</button></div>
   </div>
 </div>
 <div id="overlay">
   <div class="dialog">
-    <h3>添加表情</h3>
-    <input id="emoInput" placeholder="输入或粘贴表情" maxlength="16">
+    <h3>__MSG_emoAddTitle__</h3>
+    <input id="emoInput" placeholder="__MSG_emoInputPlaceholder__" maxlength="16">
     <div class="row">
-      <button id="dlgCancel">取消</button>
-      <button id="dlgOk" class="primary">添加</button>
+      <button id="dlgCancel">__MSG_dlgCancel__</button>
+      <button id="dlgOk" class="primary">__MSG_emoAdd__</button>
     </div>
   </div>
 </div>
 
+<script src="../js/01-i18n.js"></script>
 <script src="emotions.js"></script>
 </body>
 </html>

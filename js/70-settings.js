@@ -5,12 +5,11 @@
   'use strict';
   const NT = global.NT;
   const U = NT.util;
-
   const TAB_META = {
-    icon: { title: '图标' },
-    wallpaper: { title: '壁纸' },
-    general: { title: '通用' },
-    sync: { title: '同步' }
+    icon: { titleKey: 'tabIcon' },
+    wallpaper: { titleKey: 'tabWallpaper' },
+    general: { titleKey: 'tabGeneral' },
+    sync: { titleKey: 'tabSync' }
   };
   const COLS = [0, 4, 5, 6, 7, 8, 9, 10, 12];
   let currentTab = 'icon';
@@ -28,12 +27,16 @@
   }
   function isOpen() { return !U.$('#settings').hidden; }
 
+  function refreshTitle() {
+    U.$('#settingsTitle').textContent = NT.i18n.t(TAB_META[currentTab].titleKey);
+  }
+
   function switchTab(id) {
     if (!TAB_META[id]) id = 'icon';
     currentTab = id;
     U.$$('#settingsNav .nav-item').forEach(function (n) { n.classList.toggle('is-active', n.dataset.tab === id); });
     U.$$('#settingsContent .panel').forEach(function (n) { n.classList.toggle('is-active', n.dataset.panel === id); });
-    U.$('#settingsTitle').textContent = TAB_META[id].title;
+    refreshTitle();
     U.$('#settingsContent').scrollTop = 0;
     if (id === 'icon') renderPreview();
     // 同步面板由 WebDAV 模块内嵌进宿主，离开该 tab 时收起。
@@ -49,13 +52,24 @@
     row.textContent = '';
     COLS.forEach(function (value) {
       row.appendChild(U.el('button', {
-        type: 'button', class: 'chip', text: value === 0 ? '自动' : String(value),
+        type: 'button', class: 'chip', text: value === 0 ? NT.i18n.t('colsAuto') : String(value),
         'data-cols': String(value),
         onclick: function () {
           NT.state.setCols(value);   // 横竖屏各自记忆，写入当前方向对应的槽位
           syncAll();
         }
       }));
+    });
+  }
+
+  /* Keep the "auto" option (first, __MSG_optLangAuto__) and append one entry
+     per locale registered in the i18n layer. */
+  function renderLangOptions() {
+    const select = U.$('#optLang');
+    if (!select) return;
+    U.$$('option[data-lang]', select).forEach(function (o) { o.remove(); });
+    NT.i18n.languages().forEach(function (lang) {
+      select.appendChild(U.el('option', { value: lang.code, text: lang.name, 'data-lang': lang.code }));
     });
   }
 
@@ -99,6 +113,7 @@
     U.$('#optHtmlIcon').checked = !!cfg.htmlIcon;
     U.$('#optHtmlIcon').closest('.switch-row').hidden = !NT.isExtension;   // 网页版没有 chrome.permissions
     U.$('#optEngine').value = NT.ENGINES[cfg.engine] ? cfg.engine : 'bing';
+    U.$('#optLang').value = cfg.lang || '';
     U.$$('#colsChips .chip').forEach(function (chip) {
       chip.classList.toggle('is-active', Number(chip.dataset.cols) === Number(NT.state.currentCols(cfg) || 0));
     });
@@ -115,22 +130,22 @@
         config: data.config, desks: data.desks, activeDeskId: data.activeDeskId,
         notes: data.notes, todos: data.todos
       }, null, 2));
-    U.toast('备份已导出');
+    U.toast(NT.i18n.t('toastBackupExported'));
   }
 
   function importBackup(file) {
     if (!file) return;
     U.readText(file).then(function (text) {
       const result = NT.backup.read(text);
-      NT.dialogs.confirm('导入备份',
-        '将导入 ' + result.stats.desks + ' 个桌面、约 ' + result.stats.items + ' 个图标。当前数据会被替换。',
+      NT.dialogs.confirm(NT.i18n.t('dlgImportBackup'),
+        NT.i18n.t('dlgImportBackupDesc', [result.stats.desks, result.stats.items]),
         function () {
           NT.state.replace(result.data);
           close();
-          U.toast('导入完成：' + result.stats.desks + ' 个桌面');
+          U.toast(NT.i18n.t('toastImportDone', [result.stats.desks]));
         });
     }).catch(function (err) {
-      U.toast('导入失败：' + (err && err.message ? err.message : '文件不是有效的 NeoTab 备份'), true);
+      U.toast(NT.i18n.t('toastImportFailed', [err && err.message ? err.message : NT.i18n.t('errInvalidBackup')]), true);
     });
   }
 
@@ -166,23 +181,29 @@
       }
       if (!NT.isExtension || !global.chrome || !chrome.permissions || !chrome.permissions.request) {
         input.checked = false;
-        U.toast('高清解析仅扩展版可用', true);
+        U.toast(NT.i18n.t('toastHtmlIconExtOnly'), true);
         return;
       }
       chrome.permissions.request({ origins: ['http://*/*', 'https://*/*'] }, function (granted) {
         if (!granted) {
           input.checked = false;
-          U.toast('需要站点访问权限才能读取页面声明的高清图标', true);
+          U.toast(NT.i18n.t('toastSiteAccessNeeded'), true);
           return;
         }
         config().htmlIcon = true;
         NT.icons.clear();
         NT.state.changed({ config: true, grid: true });
-        U.toast('已开启高清图标解析');
+        U.toast(NT.i18n.t('toastHtmlIconEnabled'));
       });
     });
     U.$('#optEngine').addEventListener('change', function (e) {
       config().engine = e.target.value;
+      NT.state.changed({ config: true });
+    });
+    U.$('#optLang').addEventListener('change', function (e) {
+      const code = e.target.value || '';
+      config().lang = code;
+      NT.i18n.setLocale(code || null);
       NT.state.changed({ config: true });
     });
 
@@ -195,16 +216,17 @@
     });
     U.$('#backupFile').addEventListener('change', function (e) { importBackup(e.target.files && e.target.files[0]); });
     U.$('#btnResetAll').addEventListener('click', function () {
-      NT.dialogs.confirm('重置全部数据', '将清空桌面、图标、壁纸、便签与所有设置，且无法撤销。', function () {
+      NT.dialogs.confirm(NT.i18n.t('dlgResetAll'), NT.i18n.t('dlgResetAllDesc'), function () {
         NT.state.reset();
         close();
-        U.toast('已恢复初始状态');
+        U.toast(NT.i18n.t('toastResetDone'));
       });
     });
   }
 
   NT.settings = {
-    init: function () { renderChips(); bind(); syncAll(); },
+    init: function () { renderChips(); renderLangOptions(); bind(); syncAll(); },
+    rebuild: function () { renderChips(); renderLangOptions(); refreshTitle(); syncAll(); },
     open: open, close: close, isOpen: isOpen, switchTab: switchTab,
     sync: syncAll, renderPreview: renderPreview, exportBackup: exportBackup
   };

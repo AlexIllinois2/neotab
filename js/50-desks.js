@@ -8,7 +8,6 @@
   'use strict';
   const NT = global.NT;
   const U = NT.util;
-
   let track, vp, dots;
   let suppressUntil = 0;
   let wheelTimer = 0;
@@ -38,7 +37,7 @@
       const dot = U.el('button', {
         type: 'button',
         class: 'dot' + (d.id === NT.state.data.activeDeskId ? ' is-active' : ''),
-        title: d.name, 'aria-label': '切换到 ' + d.name,
+        title: d.name, 'aria-label': NT.i18n.t('deskSwitchAria', [d.name]),
         onclick: function () { switchTo(index); }
       });
       dot.addEventListener('contextmenu', function (e) {
@@ -237,9 +236,9 @@
     });
 
     U.$('#btnAddDesk').addEventListener('click', function () {
-      NT.dialogs.prompt('新建桌面', '桌面名称', '桌面 ' + (desks().length + 1), function (name) {
+      NT.dialogs.prompt(NT.i18n.t('dlgNewDesk'), NT.i18n.t('dlgDeskName'), NT.i18n.t('deskNumbered', [desks().length + 1]), function (name) {
         NT.state.addDesk(name);
-        U.toast('已创建桌面「' + name + '」');
+        U.toast(NT.i18n.t('toastDeskCreated', [name]));
       });
     });
 

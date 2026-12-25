@@ -48,19 +48,19 @@
     function updateStatusHint() {
         let modeText = '';
         if (cropMode === 'vertical') {
-            modeText = '【仅上下剪裁】左右不剪裁';
+            modeText = NT.i18n.t('cropNoteVertical');
         } else if (cropMode === 'horizontal') {
-            modeText = '【仅左右剪裁】上下不剪裁';
+            modeText = NT.i18n.t('cropNoteHorizontal');
         } else {
-            modeText = '【正常剪裁】';
+            modeText = NT.i18n.t('cropNoteNormal');
         }
         
-        const pointText = currentMode === 'start' ? "设置左上角" : "设置右下角";
-        statusHint.innerText = `${modeText} - ${pointText}。点击画面确认。`;
+        const pointText = currentMode === 'start' ? NT.i18n.t('cropSetStart') : NT.i18n.t('cropSetEnd');
+        statusHint.innerText = NT.i18n.t('cropHintTemplate', [modeText, pointText]);
     }
 
     // 页面加载时清除所有状态
-    window.addEventListener('load', () => {
+    window.addEventListener('load', () => NT.i18n.ready().then(() => {
         // 清除视频输入框
         videoInput.value = '';
         videoFileName = '';
@@ -88,7 +88,7 @@
         document.getElementById('y1Display').innerText = '0';
         document.getElementById('x2Display').innerText = '0';
         document.getElementById('y2Display').innerText = '0';
-        document.getElementById('dimDisplay').innerText = '宽: 0, 高: 0';
+        document.getElementById('dimDisplay').innerText = NT.i18n.t('cropSizeValue', [0, 0]);
         
         // 隐藏视频容器和覆盖层
         containerEl.style.display = 'none';
@@ -97,7 +97,7 @@
         
         // 更新状态提示
         updateStatusHint();
-    });
+    }));
 
     // 初始化视频
     videoInput.addEventListener('change', function(e) {
@@ -230,7 +230,7 @@
         const h = tempY2 - tempY1;
 
         // 更新文字显示
-        document.getElementById('dimDisplay').innerText = `宽: ${videoWidth}, 高: ${videoHeight}`;
+        document.getElementById('dimDisplay').innerText = NT.i18n.t('cropSizeValue', [videoWidth, videoHeight]);
         document.getElementById('x1Display').innerText = tempX1;
         document.getElementById('y1Display').innerText = tempY1;
         document.getElementById('x2Display').innerText = tempX2;
@@ -341,7 +341,7 @@
             }
             
             updateUI(coords.x, coords.y, true);
-            statusHint.innerText = "触摸选点完成。";
+            statusHint.innerText = NT.i18n.t('cropTouchDone');
         }
         
         isTouchMoving = false; // 重置移动标记
@@ -377,7 +377,7 @@
         }
         
         updateUI(coords.x, coords.y, true);
-        statusHint.innerText = "点击选点完成。";
+        statusHint.innerText = NT.i18n.t('cropClickDone');
     };
 
     // 绑定事件（移动端优先，避免事件冲突）
@@ -395,14 +395,14 @@
         const cmdText = cmdOutput.value;
         
         if (!cmdText) {
-            statusHint.innerText = '没有可复制的命令';
+            statusHint.innerText = NT.i18n.t('cropNoCommand');
             return;
         }
         
         // 使用现代 Clipboard API
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(cmdText).then(() => {
-                statusHint.innerText = '✅ 命令已复制到剪贴板';
+                statusHint.innerText = NT.i18n.t('cropCopied');
                 setTimeout(() => updateStatusHint(), 2000);
             }).catch(err => {
                 console.error('复制失败:', err);
@@ -422,10 +422,10 @@
         
         try {
             document.execCommand('copy');
-            statusHint.innerText = '✅ 命令已复制到剪贴板';
+            statusHint.innerText = NT.i18n.t('cropCopied');
             setTimeout(() => updateStatusHint(), 2000);
         } catch (err) {
-            statusHint.innerText = '❌ 复制失败，请手动复制';
+            statusHint.innerText = NT.i18n.t('cropCopyFailed');
             setTimeout(() => updateStatusHint(), 2000);
         }
     }

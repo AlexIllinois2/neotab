@@ -24,7 +24,6 @@
   'use strict';
   const NT = global.NT;
   const U = NT.util;
-
   // v5：缓存记录新增 w（确认到的真实分辨率）与 done（已试完全部候选）。
   // 采纳策略改为"够大才定案"：来源不足 64px 时继续试完剩余候选（含公共
   // 图标服务），全都不行才退回最清晰的小图并标记 done，避免每次渲染重复
@@ -427,7 +426,7 @@
   function refreshAll() {
     clear();
     if (NT.grid && NT.grid.render) NT.grid.render();
-    U.toast('已清空图标缓存并重新解析');
+    U.toast(NT.i18n.t('toastIconsCleared'));
   }
   function count() { return Object.keys(cache).length; }
 

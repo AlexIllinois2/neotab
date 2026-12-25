@@ -78,6 +78,7 @@ css/base.css           设计变量、透明 + 模糊梯度、通用控件、弹
 css/layout.css         手机桌面分页、图标网格、圆点、拖动态
 css/settings.css       响应式设置面板
 js/00-core.js          工具函数与事件总线
+js/01-i18n.js          国际化层（运行时切换词典、DOM 模板重放、原生 chrome.i18n 回退）
 js/05-icons.js         站点图标多级解析、缓存、失败回退
 js/10-storage.js       chrome.storage / localStorage + IndexedDB 适配
 js/20-state.js         状态模型、内置站点清单、备份解码
@@ -89,6 +90,7 @@ js/70-settings.js      设置面板（列数唯一可调）
 js/80-dialogs.js       表单、右键菜单、文件夹、书签导入
 js/85-webdav.js        WebDAV 备份与同步（独立实现：备份轮换、多设备拉取、内嵌设置面板）
 js/90-app.js           启动与渲染协调
+_locales/              界面词典（zh_CN / en，新增语言只需加一个目录）
 assets/                自绘默认壁纸 SVG
 icons/                 自绘 Logo（SVG + PNG）
 tools/make-icons.py    由 SVG 重出 PNG（需 Pillow，仅改 Logo 时用）
@@ -105,6 +107,10 @@ python3 tools/smoke.py                 # 冒烟测试：58 项，含三种视口
 python3 tools/smoke.py --shots screenshots  # 额外输出 6 张界面截图到 screenshots/
 python3 tools/make-icons.py            # 仅在修改 icons/logo.svg 后重出 PNG
 ```
+
+### 国际化
+
+界面默认跟随浏览器语言（中文 / 英文），也可在「设置 → 通用 → 界面语言」中显式选择；该选择存于 `config.lang`，随备份导出和 WebDAV 同步到所有设备，选「跟随浏览器」即清空。网页预览模式另可用 `?lang=en` 临时覆盖。所有界面文案集中在 `_locales/<lang>/messages.json`，扩展与网页模式读取同一份词典，`chrome.i18n` 作为兜底；切换语言时静态 `__MSG_key__` 模板会就地重渲染。新增语言需添加 `_locales/<code>/messages.json`（翻译全部 key，保留 `$a$` 占位符）并在 `js/01-i18n.js` 的 `LANGUAGES` 中登记一行；RTL 语言会自动设置 `dir="rtl"`。默认书签等用户数据不随语言变化。
 
 `tools/smoke.py` 用本机 Chrome 无头加载页面，检查无侧栏、三页分页、全局透明 + 模糊梯度、跟手滑动、长按菜单、长按 2 秒拖动排序（抬起放大、实时让位、松手落位、拖动不改壁纸）、网格铺满度与图标尺寸、自适应列数、设置页响应式、壁纸上传即生效、站点图标多级解析与缓存回退、备份导入和控制台错误。WebDAV 部分在页面内注入一个内存 WebDAV 服务器（不发真实请求），覆盖 Basic 认证、`MKCOL/PROPFIND/PUT/GET/DELETE`、目录缺失自动创建后重传、3 秒防抖自动上传、10 份轮换、启动拉取、401 诊断、竖屏自适应。它只是开发期工具，扩展运行不需要 Python。
 

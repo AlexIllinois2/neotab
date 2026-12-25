@@ -109,6 +109,7 @@ css/base.css            Design tokens, transparent + blur gradients, shared cont
 css/layout.css          Page swiping, icon grid, dots, drag states
 css/settings.css        Responsive settings panel
 js/00-core.js           Utilities and event bus
+js/01-i18n.js           i18n layer (runtime dictionary switching, DOM template replay, native chrome.i18n fallback)
 js/05-icons.js          Multi-level favicon resolution, cache, fallback
 js/10-storage.js        chrome.storage / localStorage + IndexedDB adapter
 js/20-state.js          State model, built-in site list, backup decoding
@@ -120,6 +121,7 @@ js/70-settings.js       Settings panel (column count is the only adjustable grid
 js/80-dialogs.js        Forms, context menus, folders, bookmark import
 js/85-webdav.js         WebDAV backup and sync (rotation, multi-device pull, embedded settings panel)
 js/90-app.js            Startup and render coordination
+_locales/               UI dictionaries (zh_CN / en; add a directory for a new language)
 assets/                 Hand-drawn default wallpaper SVG
 icons/                  Hand-drawn logo (SVG + PNG)
 tools/make-icons.py     Regenerate PNGs from SVG (requires Pillow; only after editing the logo)
@@ -136,6 +138,10 @@ python3 tools/smoke.py                 # 58 checks across three viewports: grid 
 python3 tools/smoke.py --shots screenshots  # also write 6 interface screenshots to screenshots/
 python3 tools/make-icons.py            # only after editing icons/logo.svg
 ```
+
+### Internationalization
+
+The UI follows the browser language (Chinese / English) by default, or can be pinned via Settings → General → Interface language. That choice lives in `config.lang`, is included in exported backups, and syncs across devices through WebDAV; choosing "Follow browser" clears it. In web preview mode `?lang=en` overrides it temporarily. All interface strings live in `_locales/<lang>/messages.json`, loaded by both extension and web mode with `chrome.i18n` as fallback; static `__MSG_key__` templates are re-rendered in place on a switch. To add a language, add `_locales/<code>/messages.json` (translate every key, keeping `$a$` placeholders) and register one row in `LANGUAGES` in `js/01-i18n.js`. RTL locales automatically get `dir="rtl"`. Default bookmarks and other user data are not translated.
 
 `tools/smoke.py` loads the page in headless local Chrome and checks layout, paging, transparency and blur gradients, swipe behaviour, the long-press menu and two-second drag sorting, grid coverage and icon size, adaptive column count, responsive settings, instant wallpaper upload, favicon resolution and cache fallback, backup import, and console errors. Its WebDAV section injects an in-memory WebDAV server (no real requests) covering Basic auth, `MKCOL/PROPFIND/PUT/GET/DELETE`, directory creation and retry, the 3-second debounce, 10-file rotation, startup pull, 401 diagnostics and portrait layout. It is a development tool only; running the extension does not require Python.
 

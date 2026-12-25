@@ -3,7 +3,6 @@
   'use strict';
   const NT = global.NT;
   const U = NT.util;
-
   function applyChrome() {
     const cfg = NT.state.data.config;
     U.$('#btnNotes').hidden = !cfg.notesShow;
@@ -19,6 +18,24 @@
     applyChrome();
   }
 
+  /* Pulled backups / WebDAV snapshots carry config.lang; apply it here so a
+     language chosen on another device takes effect on this one too. */
+  function applyConfigLang() {
+    if (NT.i18n.hasUrlOverride()) return;
+    const want = NT.state.data.config.lang || '';
+    if (want !== NT.i18n.selected()) NT.i18n.setLocale(want || null);
+  }
+
+  function onI18nChange() {
+    renderAll();
+    NT.settings.rebuild();
+    const syncPanel = U.$('#settingsContent .panel[data-panel="sync"]');
+    if (NT.webdav && NT.settings.isOpen() && syncPanel && syncPanel.classList.contains('is-active')) {
+      NT.webdav.closeInline();
+      NT.webdav.openInline(U.$('.webdav-inline-host'));
+    }
+  }
+
   function onStateChange(flags) {
     flags = flags || {};
     if (flags.all || flags.desks || flags.config) NT.desks.render();
@@ -26,6 +43,7 @@
     else if (flags.config) NT.grid.layout();
     if (flags.all || flags.config) NT.search.applyConfig();
     if (flags.all || flags.wallpaper) NT.wallpaper.apply();
+    if (flags.all || flags.config) applyConfigLang();
     NT.settings.sync();
     applyChrome();
   }
@@ -52,8 +70,10 @@
     NT.search.init();
     NT.settings.init();
     NT.bus.on('state:change', onStateChange);
+    NT.bus.on('i18n:change', onI18nChange);
 
     NT.state.load()
+      .then(function () { return applyConfigLang(); })
       .then(function () { return NT.builtin.migrate(); })
       .then(function () { return NT.wallpaper.loadUploaded(); })
       .then(function () {
@@ -65,10 +85,12 @@
       .catch(function (err) {
         renderAll();
         bindApp();
-        U.toast('初始化出现问题：' + (err && err.message ? err.message : '未知错误'), true);
+        U.toast(NT.i18n.t('errInitFailed', [err && err.message ? err.message : NT.i18n.t('errUnknown')]), true);
       });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
+  function boot() { NT.i18n.ready().then(start); }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })(window);

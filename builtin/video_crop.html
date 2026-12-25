@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>视频裁剪</title>
+    <title>__MSG_builtinVideoCrop__</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪚%3C/text%3E%3C/svg%3E">
     <style>
         :root {
@@ -105,41 +105,41 @@
 <body>
 
 <div class="container">
-    <h2>🎬 视频裁剪工具</h2>
+    <h2>__MSG_cropTitle__</h2>
 
     <!-- 控制区 -->
     <div class="controls">
         <div class="control-group">
-            <label for="videoInput">1. 上传视频:</label>
+            <label for="videoInput">__MSG_cropStep1__</label>
             <input type="file" id="videoInput" accept="video/*">
         </div>
 
         <div class="control-group">
-            <label for="timeInput">2. 截取时间 (秒):</label>
+            <label for="timeInput">__MSG_cropStep2__</label>
             <input type="number" id="timeInput" value="0" step="0.1" min="0">
-            <button id="btnLoadFrame">加载画面</button>
+            <button id="btnLoadFrame">__MSG_cropLoadFrame__</button>
         </div>
 
         <div class="control-group">
-            <label>3. 剪裁模式:</label>
+            <label>__MSG_cropStep3__</label>
             <select id="cropModeSelect" style="padding: 5px;">
-                <option value="vertical">仅上下剪裁</option>
-                <option value="horizontal">仅左右剪裁</option>
-                <option value="normal">正常剪裁</option>
+                <option value="vertical">__MSG_cropModeVertical__</option>
+                <option value="horizontal">__MSG_cropModeHorizontal__</option>
+                <option value="normal">__MSG_cropModeNormal__</option>
             </select>
         </div>
 
         <div class="control-group">
-            <label>4. 选点模式:</label>
+            <label>__MSG_cropStep4__</label>
             <select id="modeSelect" style="padding: 5px;">
-                <option value="start">起点 (左上角)</option>
-                <option value="end">终点 (右下角)</option>
+                <option value="start">__MSG_cropPointStart__</option>
+                <option value="end">__MSG_cropPointEnd__</option>
             </select>
         </div>
 
         <div class="control-group">
-            <label for="filePathInput">5. 文件目录:</label>
-            <input type="text" id="filePathInput" placeholder="例如: /home/videos 或 D:\Videos" style="flex: 1;">
+            <label for="filePathInput">__MSG_cropStep5__</label>
+            <input type="text" id="filePathInput" placeholder="__MSG_cropDirPlaceholder__" style="flex: 1;">
         </div>
     </div>
 
@@ -152,22 +152,23 @@
         <div id="selectionBox" class="selection-overlay"></div>
     </div>
 
-    <div id="statusHint" class="status-hint">提示：点击画面设定坐标</div>
+    <div id="statusHint" class="status-hint">__MSG_cropInitialHint__</div>
 
     <!-- 结果输出 -->
     <div class="result-area">
         <p>
-            <strong>当前尺寸:</strong> <span id="dimDisplay">宽: 0, 高: 0</span> |
-            <strong>选区:</strong> (<span id="x1Display">0</span>, <span id="y1Display">0</span>) -> (<span id="x2Display">0</span>, <span id="y2Display">0</span>)
+            <strong>__MSG_cropDims__</strong> <span id="dimDisplay"></span> |
+            <strong>__MSG_cropSelection__</strong> (<span id="x1Display">0</span>, <span id="y1Display">0</span>) -> (<span id="x2Display">0</span>, <span id="y2Display">0</span>)
         </p>
-        <label>FFmpeg 裁剪命令:</label>
+        <label>__MSG_cropCmdLabel__</label>
         <div style="display: flex; gap: 8px; align-items: flex-start;">
             <textarea id="cmdOutput" readonly style="flex: 1;"></textarea>
-            <button id="btnCopyCommand" style="white-space: nowrap; height: 70px;">📋 复制命令</button>
+            <button id="btnCopyCommand" style="white-space: nowrap; height: 70px;">__MSG_cropCopyBtn__</button>
         </div>
     </div>
 </div>
 
+<script src="../js/01-i18n.js"></script>
 <script src="video_crop.js"></script>
 </body>
 </html>

@@ -1,0 +1,1086 @@
+{
+  "blurLabel": {
+    "message": "模糊度"
+  },
+  "btnAddDesk": {
+    "message": "新建桌面"
+  },
+  "btnExport": {
+    "message": "导出备份"
+  },
+  "btnImport": {
+    "message": "导入备份"
+  },
+  "btnRefreshIcons": {
+    "message": "清除缓存并重新解析"
+  },
+  "btnResetAll": {
+    "message": "重置全部数据"
+  },
+  "builtinBackTitle": {
+    "message": "返回"
+  },
+  "builtinCalendarWidget": {
+    "message": "日历小组件"
+  },
+  "builtinCalendarWidgetDesc": {
+    "message": "当月日历，高亮今天"
+  },
+  "builtinCardTitle": {
+    "message": "点击添加到当前桌面"
+  },
+  "builtinEmotions": {
+    "message": "情绪"
+  },
+  "builtinEmotionsDesc": {
+    "message": "情绪圆环与表情拖放整理"
+  },
+  "builtinLetterCalendar": {
+    "message": "日"
+  },
+  "builtinLetterTodo": {
+    "message": "办"
+  },
+  "builtinOpenDirect": {
+    "message": "直接打开"
+  },
+  "builtinOpenDirectTitle": {
+    "message": "打开页面但不添加到桌面"
+  },
+  "builtinPageDesc": {
+    "message": "从内置 HTML 页面与小组件中选择，点击卡片即添加到当前桌面。"
+  },
+  "builtinPageTitle": {
+    "message": "内置图标"
+  },
+  "builtinSectionHtml": {
+    "message": "内置 HTML 页面"
+  },
+  "builtinSectionHtmlHint": {
+    "message": "随扩展离线可用"
+  },
+  "builtinSectionWidgets": {
+    "message": "小组件"
+  },
+  "builtinSectionWidgetsHint": {
+    "message": "在桌面内直接显示"
+  },
+  "builtinTodoWidget": {
+    "message": "待办小组件"
+  },
+  "builtinTodoWidgetDesc": {
+    "message": "快速勾选与添加待办"
+  },
+  "builtinVideoCrop": {
+    "message": "视频裁剪"
+  },
+  "builtinVideoCropDesc": {
+    "message": "裁剪视频并生成 FFmpeg 命令"
+  },
+  "calFri": {
+    "message": "五"
+  },
+  "calMon": {
+    "message": "一"
+  },
+  "calSat": {
+    "message": "六"
+  },
+  "calSun": {
+    "message": "日"
+  },
+  "calThu": {
+    "message": "四"
+  },
+  "calTue": {
+    "message": "二"
+  },
+  "calWed": {
+    "message": "三"
+  },
+  "changeWallpaper": {
+    "message": "更换壁纸"
+  },
+  "close": {
+    "message": "关闭"
+  },
+  "colsAuto": {
+    "message": "自动"
+  },
+  "colsDesc": {
+    "message": "选择每行显示的图标数量，横屏与竖屏分别记忆。选「自动」时按屏幕宽度匹配。"
+  },
+  "colsNote": {
+    "message": "图标尺寸、圆角、间距与网格宽度会依据列数和屏幕尺寸自动计算，在横屏与竖屏下保持一致的视觉节奏。"
+  },
+  "cropClickDone": {
+    "message": "点击选点完成。"
+  },
+  "cropCmdLabel": {
+    "message": "FFmpeg 裁剪命令:"
+  },
+  "cropCopied": {
+    "message": "✅ 命令已复制到剪贴板"
+  },
+  "cropCopyBtn": {
+    "message": "📋 复制命令"
+  },
+  "cropCopyFailed": {
+    "message": "❌ 复制失败，请手动复制"
+  },
+  "cropDims": {
+    "message": "当前尺寸:"
+  },
+  "cropDirPlaceholder": {
+    "message": "例如: /home/videos 或 D:\\Videos"
+  },
+  "cropHintTemplate": {
+    "message": "$a$ - $b$。点击画面确认。",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      }
+    }
+  },
+  "cropInitialHint": {
+    "message": "提示：点击画面设定坐标"
+  },
+  "cropLoadFrame": {
+    "message": "加载画面"
+  },
+  "cropModeHorizontal": {
+    "message": "仅左右剪裁"
+  },
+  "cropModeNormal": {
+    "message": "正常剪裁"
+  },
+  "cropModeVertical": {
+    "message": "仅上下剪裁"
+  },
+  "cropNoCommand": {
+    "message": "没有可复制的命令"
+  },
+  "cropNoteHorizontal": {
+    "message": "【仅左右剪裁】上下不剪裁"
+  },
+  "cropNoteNormal": {
+    "message": "【正常剪裁】"
+  },
+  "cropNoteVertical": {
+    "message": "【仅上下剪裁】左右不剪裁"
+  },
+  "cropPointEnd": {
+    "message": "终点 (右下角)"
+  },
+  "cropPointStart": {
+    "message": "起点 (左上角)"
+  },
+  "cropSelection": {
+    "message": "选区:"
+  },
+  "cropSetEnd": {
+    "message": "设置右下角"
+  },
+  "cropSetStart": {
+    "message": "设置左上角"
+  },
+  "cropSizeValue": {
+    "message": "宽: $a$, 高: $b$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      }
+    }
+  },
+  "cropStep1": {
+    "message": "1. 上传视频:"
+  },
+  "cropStep2": {
+    "message": "2. 截取时间 (秒):"
+  },
+  "cropStep3": {
+    "message": "3. 剪裁模式:"
+  },
+  "cropStep4": {
+    "message": "4. 选点模式:"
+  },
+  "cropStep5": {
+    "message": "5. 文件目录:"
+  },
+  "cropTitle": {
+    "message": "🎬 视频裁剪工具"
+  },
+  "cropTouchDone": {
+    "message": "触摸选点完成。"
+  },
+  "deskBookmarks": {
+    "message": "书签"
+  },
+  "deskBookmarksGlyph": {
+    "message": "书"
+  },
+  "deskDefault": {
+    "message": "桌面"
+  },
+  "deskGlyph": {
+    "message": "桌"
+  },
+  "deskNumbered": {
+    "message": "桌面 $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "deskPagination": {
+    "message": "桌面分页"
+  },
+  "deskSwitchAria": {
+    "message": "切换到 $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "desksDesc": {
+    "message": "左右滑动、点击底部圆点、← / → 方向键或触摸板横扫切换桌面；长按空白处可管理当前桌面。"
+  },
+  "dlgAddIcon": {
+    "message": "添加图标"
+  },
+  "dlgBuiltinIcons": {
+    "message": "内置图标…"
+  },
+  "dlgCancel": {
+    "message": "取消"
+  },
+  "dlgColor": {
+    "message": "背景色（如 #3b82f6，留空则透明）"
+  },
+  "dlgContent": {
+    "message": "内容"
+  },
+  "dlgDeleteDeskDesc": {
+    "message": "桌面内的图标也会一并删除，且无法撤销。"
+  },
+  "dlgDeleteDeskTitle": {
+    "message": "删除桌面「$a$」",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "dlgDeleteTitle": {
+    "message": "删除「$a$」",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "dlgDeskName": {
+    "message": "桌面名称"
+  },
+  "dlgEditFolder": {
+    "message": "编辑文件夹"
+  },
+  "dlgEditIcon": {
+    "message": "编辑图标"
+  },
+  "dlgFolderName": {
+    "message": "文件夹名称"
+  },
+  "dlgFromBookmarks": {
+    "message": "从书签批量导入…"
+  },
+  "dlgIconNote": {
+    "message": "图标与网址只保存在本机；留空图标时自动解析网站 favicon（可在「设置 → 通用」关闭），仍不可用则显示文字图标。"
+  },
+  "dlgIconPlaceholder": {
+    "message": "留空则自动解析网站图标"
+  },
+  "dlgIconUrl": {
+    "message": "图标地址"
+  },
+  "dlgImportBackup": {
+    "message": "导入备份"
+  },
+  "dlgImportBackupDesc": {
+    "message": "将导入 $a$ 个桌面、约 $b$ 个图标。当前数据会被替换。",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      }
+    }
+  },
+  "dlgImportBookmarks": {
+    "message": "从书签导入"
+  },
+  "dlgImportBookmarksDesc": {
+    "message": "将新建「书签」桌面并导入 $a$ 个链接。",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "dlgIrreversible": {
+    "message": "该操作不可撤销。"
+  },
+  "dlgLetter": {
+    "message": "文字图标（网址图标不可用时显示）"
+  },
+  "dlgLetterPlaceholder": {
+    "message": "留空自动生成"
+  },
+  "dlgName": {
+    "message": "名称"
+  },
+  "dlgNameExample": {
+    "message": "例如：GitHub"
+  },
+  "dlgNewDesk": {
+    "message": "新建桌面"
+  },
+  "dlgNewFolder": {
+    "message": "新建文件夹"
+  },
+  "dlgNewFolderName": {
+    "message": "新文件夹"
+  },
+  "dlgOk": {
+    "message": "确定"
+  },
+  "dlgOverwriteConfirm": {
+    "message": "此操作将会覆盖本地数据，是否继续？"
+  },
+  "dlgPrivatePwdLabel": {
+    "message": "访问密码（每个文件夹独立，密码不可找回）"
+  },
+  "dlgPrivateTitle": {
+    "message": "私密文件夹"
+  },
+  "dlgPwdPlaceholder": {
+    "message": "请输入密码"
+  },
+  "dlgRenameDesk": {
+    "message": "重命名桌面"
+  },
+  "dlgRenameWidget": {
+    "message": "重命名小组件"
+  },
+  "dlgResetAll": {
+    "message": "重置全部数据"
+  },
+  "dlgResetAllDesc": {
+    "message": "将清空桌面、图标、壁纸、便签与所有设置，且无法撤销。"
+  },
+  "dlgSave": {
+    "message": "保存"
+  },
+  "dlgSetPrivate": {
+    "message": "设为私密文件夹"
+  },
+  "dlgSize": {
+    "message": "尺寸"
+  },
+  "dlgSizeLarge": {
+    "message": "大磁贴 2×2"
+  },
+  "dlgSizeStandard": {
+    "message": "标准 1×1"
+  },
+  "dlgSizeWide": {
+    "message": "宽磁贴 2×1"
+  },
+  "dlgUnlockLabel": {
+    "message": "请输入密码以打开该文件夹"
+  },
+  "dlgUnsetPrivate": {
+    "message": "取消私密文件夹"
+  },
+  "dlgUploadIcon": {
+    "message": "上传本地图标…"
+  },
+  "dlgUrl": {
+    "message": "网址"
+  },
+  "emoAdd": {
+    "message": "➕ 添加"
+  },
+  "emoAddTitle": {
+    "message": "添加表情"
+  },
+  "emoAddedHint": {
+    "message": "已添加，可长按拖动换位"
+  },
+  "emoCopied": {
+    "message": "已复制 $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "emoCopyHint": {
+    "message": "长按下方表情复制"
+  },
+  "emoDeleted": {
+    "message": "已删除 $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "emoInputEmpty": {
+    "message": "请输入表情"
+  },
+  "emoInputPlaceholder": {
+    "message": "输入或粘贴表情"
+  },
+  "emoLayoutSaved": {
+    "message": "布局已保存"
+  },
+  "emoReset": {
+    "message": "↺ 重置"
+  },
+  "emoResetConfirm": {
+    "message": "恢复默认布局？当前修改将丢失"
+  },
+  "emoResetDone": {
+    "message": "已恢复默认布局"
+  },
+  "emoSave": {
+    "message": "💾 保存"
+  },
+  "emoTrash": {
+    "message": "移除"
+  },
+  "emptyDeskHint": {
+    "message": "长按空白处开始"
+  },
+  "emptyDeskTitle": {
+    "message": "这个桌面还是空的"
+  },
+  "engineBaidu": {
+    "message": "百度"
+  },
+  "engineBing": {
+    "message": "必应"
+  },
+  "engineDuckduckgo": {
+    "message": "DuckDuckGo"
+  },
+  "engineGoogle": {
+    "message": "Google"
+  },
+  "engineSo": {
+    "message": "360 搜索"
+  },
+  "errBadFormat": {
+    "message": "数据格式不正确"
+  },
+  "errBadFormatLoose": {
+    "message": "数据格式可能不正确"
+  },
+  "errDownloadFailed": {
+    "message": "下载失败: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "errInitFailed": {
+    "message": "初始化出现问题：$a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "errInvalidBackup": {
+    "message": "不是有效的 NeoTab 备份文件"
+  },
+  "errListFailed": {
+    "message": "读取目录失败: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "errMkdirFailed": {
+    "message": "创建目录失败: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "errUnknown": {
+    "message": "未知错误"
+  },
+  "errUploadFailed": {
+    "message": "上传失败: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "errUploadFailedMkdir": {
+    "message": "上传失败: $a$（已尝试创建目录）",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "extDescription": {
+    "message": "图标导航、多桌面分组、壁纸与响应式设置。WebDAV 同步。"
+  },
+  "extName": {
+    "message": "NeoTab — 新标签页"
+  },
+  "finderAria": {
+    "message": "查找图标"
+  },
+  "finderEmpty": {
+    "message": "没有匹配的图标或书签"
+  },
+  "finderPlaceholder": {
+    "message": "查找图标、文件夹或书签"
+  },
+  "folderEmpty": {
+    "message": "文件夹是空的，把桌面图标拖进来即可添加"
+  },
+  "iconServiceDesc": {
+    "message": "优先访问你添加的站点自身的图标：页面声明的 &lt;link rel=\"icon\"&gt;（常为 SVG / 192px 高清图，需开启「高清图标解析」并授予站点访问权限，仅访问该站点本身）、apple-touch-icon、favicon.ico（≥64px 直接定案；更小的会继续试完公共服务，谁清晰用谁），其次用浏览器本地图标缓存；不上传任何数据。开启「公共图标服务」后，仅在前几种都失败时才会把域名发给 api.iowen.cn / api.xinac.net / icons.duckduckgo.com。也可在图标右键菜单里单独重新解析，或在编辑图标时填写图标地址 / 上传本地图片。"
+  },
+  "itemBookmarkSub": {
+    "message": "书签 · $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "itemUntitled": {
+    "message": "未命名"
+  },
+  "maskLabel": {
+    "message": "遮罩浓度"
+  },
+  "menuAddToFolder": {
+    "message": "添加图标到文件夹"
+  },
+  "menuAddWidget": {
+    "message": "添加小组件"
+  },
+  "menuBackup": {
+    "message": "备份"
+  },
+  "menuCopyNameUrl": {
+    "message": "复制名称与网址"
+  },
+  "menuDelete": {
+    "message": "删除"
+  },
+  "menuDeleteDesk": {
+    "message": "删除桌面"
+  },
+  "menuEdit": {
+    "message": "编辑"
+  },
+  "menuMoveDown": {
+    "message": "下移"
+  },
+  "menuMoveUp": {
+    "message": "上移"
+  },
+  "menuOpen": {
+    "message": "打开"
+  },
+  "menuReResolveIcon": {
+    "message": "重新解析网站图标"
+  },
+  "menuRemoveFromFolder": {
+    "message": "从文件夹移除"
+  },
+  "menuRename": {
+    "message": "重命名"
+  },
+  "menuSettings": {
+    "message": "设置"
+  },
+  "menuSwitchToDesk": {
+    "message": "切换到此桌面"
+  },
+  "menuWidgetCalendar": {
+    "message": "日历小组件"
+  },
+  "menuWidgetTodo": {
+    "message": "待办小组件"
+  },
+  "metaTitle": {
+    "message": "NeoTab · 新标签页"
+  },
+  "notesAutoSaved": {
+    "message": "自动保存"
+  },
+  "notesPlaceholder": {
+    "message": "随手记点什么…"
+  },
+  "notesSaved": {
+    "message": "已自动保存"
+  },
+  "notesSaving": {
+    "message": "正在保存…"
+  },
+  "notesTitle": {
+    "message": "便签"
+  },
+  "openSettings": {
+    "message": "打开设置"
+  },
+  "optAutoIcon": {
+    "message": "自动解析网站图标"
+  },
+  "optClock24": {
+    "message": "24 小时制"
+  },
+  "optClockShow": {
+    "message": "显示时间与日期"
+  },
+  "optEngine": {
+    "message": "默认搜索引擎"
+  },
+  "optHtmlIcon": {
+    "message": "高清图标解析"
+  },
+  "optIconBlank": {
+    "message": "在新标签页打开图标链接"
+  },
+  "optIconService": {
+    "message": "公共图标服务兜底"
+  },
+  "optLang": {
+    "message": "界面语言"
+  },
+  "optLangAuto": {
+    "message": "跟随浏览器（自动）"
+  },
+  "optLangDesc": {
+    "message": "语言选择会写入配置，随备份与 WebDAV 同步到所有设备。"
+  },
+  "optNotesShow": {
+    "message": "显示便签入口"
+  },
+  "optSearchBlank": {
+    "message": "在新标签页打开搜索结果"
+  },
+  "optSearchShow": {
+    "message": "显示搜索栏"
+  },
+  "resetAllDesc": {
+    "message": "清空所有桌面、图标与壁纸，回到初始状态。此操作不可撤销。"
+  },
+  "resetWallpaper": {
+    "message": "恢复默认壁纸"
+  },
+  "searchGo": {
+    "message": "搜索"
+  },
+  "searchPlaceholder": {
+    "message": "搜索网页，或按 Ctrl / Command + F 查找图标"
+  },
+  "settingsAria": {
+    "message": "设置"
+  },
+  "settingsNavAria": {
+    "message": "设置分类"
+  },
+  "switchEngine": {
+    "message": "切换搜索引擎"
+  },
+  "syncDesc": {
+    "message": "导出为 JSON 文件；导入只接受本项目导出的备份文件。下方为可选的 WebDAV 云端备份与多设备同步。"
+  },
+  "tabGeneral": {
+    "message": "通用"
+  },
+  "tabIcon": {
+    "message": "图标"
+  },
+  "tabSync": {
+    "message": "同步"
+  },
+  "tabWallpaper": {
+    "message": "壁纸"
+  },
+  "tileNewFolder": {
+    "message": "新建文件夹"
+  },
+  "toastBackupExported": {
+    "message": "备份已导出"
+  },
+  "toastBookmarksExtOnly": {
+    "message": "书签导入仅在浏览器扩展环境可用"
+  },
+  "toastBookmarksImported": {
+    "message": "已导入 $a$ 个书签",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastBookmarksReadFailed": {
+    "message": "读取书签失败"
+  },
+  "toastBuiltinAdded": {
+    "message": "已添加「$a$」到当前桌面",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastCopied": {
+    "message": "已复制"
+  },
+  "toastDeskCreated": {
+    "message": "已创建桌面「$a$」",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastEmptyContent": {
+    "message": "内容不能为空"
+  },
+  "toastEngine": {
+    "message": "搜索引擎：$a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastHtmlIconEnabled": {
+    "message": "已开启高清图标解析"
+  },
+  "toastHtmlIconExtOnly": {
+    "message": "高清解析仅扩展版可用"
+  },
+  "toastIconLoaded": {
+    "message": "图标已读入，点击保存生效"
+  },
+  "toastIconsCleared": {
+    "message": "已清空图标缓存并重新解析"
+  },
+  "toastImportDone": {
+    "message": "导入完成：$a$ 个桌面",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastImportFailed": {
+    "message": "导入失败：$a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastKeepOneDesk": {
+    "message": "至少保留一个桌面"
+  },
+  "toastNeedName": {
+    "message": "请填写名称"
+  },
+  "toastNeedPwd": {
+    "message": "密码不能为空"
+  },
+  "toastNeedUrl": {
+    "message": "请填写网址"
+  },
+  "toastNoBookmarks": {
+    "message": "没有找到书签"
+  },
+  "toastPickImage": {
+    "message": "请选择图片文件"
+  },
+  "toastPrivateSet": {
+    "message": "已设为私密文件夹"
+  },
+  "toastPrivateUnset": {
+    "message": "已取消私密文件夹"
+  },
+  "toastProcessingWallpaper": {
+    "message": "正在处理壁纸…"
+  },
+  "toastReResolving": {
+    "message": "正在重新解析图标"
+  },
+  "toastResetDone": {
+    "message": "已恢复初始状态"
+  },
+  "toastSiteAccessNeeded": {
+    "message": "需要站点访问权限才能读取页面声明的高清图标"
+  },
+  "toastStorageWriteFailed": {
+    "message": "本地存储写入失败，改动仅在本次会话有效"
+  },
+  "toastWallpaperApplied": {
+    "message": "壁纸已应用"
+  },
+  "toastWallpaperFailed": {
+    "message": "壁纸读取失败：$a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastWallpaperReset": {
+    "message": "已恢复默认壁纸"
+  },
+  "toastWrongPwd": {
+    "message": "密码错误"
+  },
+  "wallDusk": {
+    "message": "暮色"
+  },
+  "wallForest": {
+    "message": "松林"
+  },
+  "wallGraphite": {
+    "message": "石墨"
+  },
+  "wallNebula": {
+    "message": "星云"
+  },
+  "wallOcean": {
+    "message": "深海"
+  },
+  "wallPeach": {
+    "message": "暖霞"
+  },
+  "wallpaperDesc": {
+    "message": "点击后选择本地图片，上传完成即自动应用；下方为内置背景，点击即切换。"
+  },
+  "webdavBackingUp": {
+    "message": "正在备份数据…"
+  },
+  "webdavBackupCloud": {
+    "message": "备份到云端"
+  },
+  "webdavBackupFailed": {
+    "message": "备份失败：$a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavBackupSuccess": {
+    "message": "备份成功：$a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavConfigFirstList": {
+    "message": "请先配置服务器地址"
+  },
+  "webdavConfigSaved": {
+    "message": "配置已保存"
+  },
+  "webdavConnectFailed": {
+    "message": "连接失败：$a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavConnected": {
+    "message": "连接成功"
+  },
+  "webdavConnecting": {
+    "message": "正在连接…"
+  },
+  "webdavDeleteAction": {
+    "message": "删除"
+  },
+  "webdavDeleteConfirm": {
+    "message": "此操作将会删除云端备份数据 $a$，是否继续？",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavDeleteFailed": {
+    "message": "删除失败：$a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavDeleted": {
+    "message": "删除成功"
+  },
+  "webdavEmptyList": {
+    "message": "暂无云端备份"
+  },
+  "webdavErr401": {
+    "message": "认证失败(401)：请检查用户名/密码是否正确（坚果云需在网页端「安全选项」生成应用密码，不能用登录密码）；若地址有重定向请直接填写最终 https 地址"
+  },
+  "webdavErr403": {
+    "message": "无访问权限(403)：请确认该账号对此目录有读写权限"
+  },
+  "webdavErrRedirect": {
+    "message": "服务器发生跨域重定向导致认证头被浏览器剥离，请把服务器地址改为：$a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavListHead": {
+    "message": "云端备份（自动备份保留 $a$ 份，手动备份不清理）",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavListReadFailed": {
+    "message": "读取失败：$a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavLoading": {
+    "message": "加载中…"
+  },
+  "webdavNoAccess": {
+    "message": "未授予访问权限"
+  },
+  "webdavNoCloudBackup": {
+    "message": "云端暂无备份"
+  },
+  "webdavNoNewBackup": {
+    "message": "云端无新备份"
+  },
+  "webdavNoPermission": {
+    "message": "未授予访问 WebDAV 服务器的权限"
+  },
+  "webdavNotLoaded": {
+    "message": "尚未加载"
+  },
+  "webdavPwdLabel": {
+    "message": "密码（应用密码）"
+  },
+  "webdavRefresh": {
+    "message": "刷新"
+  },
+  "webdavRestoreAction": {
+    "message": "恢复"
+  },
+  "webdavRestoreFailed": {
+    "message": "恢复失败：$a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavRestoreSuccess": {
+    "message": "恢复成功，即将刷新页面…"
+  },
+  "webdavRestoring": {
+    "message": "正在恢复数据…"
+  },
+  "webdavSaveConfig": {
+    "message": "保存配置"
+  },
+  "webdavSavedNoAccess": {
+    "message": "已保存，但未授予该站点访问权限，可能无法连接"
+  },
+  "webdavServerLabel": {
+    "message": "服务器地址"
+  },
+  "webdavServerPlaceholder": {
+    "message": "https://dav.jianguoyun.com/dav/"
+  },
+  "webdavSetServerFirst": {
+    "message": "请先配置 WebDAV 服务器地址"
+  },
+  "webdavSyncFailed": {
+    "message": "同步失败：$a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "webdavSyncSuccess": {
+    "message": "同步成功"
+  },
+  "webdavTestConn": {
+    "message": "测试连接"
+  },
+  "webdavTitle": {
+    "message": "WebDAV"
+  },
+  "webdavUrlScheme": {
+    "message": "服务器地址需以 http(s):// 开头"
+  },
+  "webdavUserLabel": {
+    "message": "用户名"
+  },
+  "widgetAddTodo": {
+    "message": "+ 添加待办"
+  },
+  "widgetCalendar": {
+    "message": "日历"
+  },
+  "widgetTodayHeader": {
+    "message": "$a$ 年 $b$ 月",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      }
+    }
+  },
+  "widgetTodo": {
+    "message": "待办"
+  }
+}

@@ -3,7 +3,6 @@
   'use strict';
   const NT = global.NT;
   const U = NT.util;
-
   let dialogLayer, folderLayer, menu;
 
   /* ---- 文件夹弹层内长按拖动排序 ----------------------------------------------
@@ -170,20 +169,20 @@
       if (field.type === 'select') {
         input = U.el('select', { class: 'full-input' });
         (field.options || []).forEach(function (opt) {
-          input.appendChild(U.el('option', { value: opt.value, text: opt.label }));
+          input.appendChild(U.el('option', { value: opt.value, text: NT.i18n.t(opt.labelKey) }));
         });
         input.value = field.value;
       } else if (field.type === 'icon') {
-        input = U.el('input', { class: 'full-input', type: 'text', placeholder: field.placeholder || '留空则自动解析网站图标' });
+        input = U.el('input', { class: 'full-input', type: 'text', placeholder: field.placeholder || NT.i18n.t('dlgIconPlaceholder') });
         input.value = field.value || '';
-        const upload = U.el('button', { class: 'text-btn', type: 'button', text: '上传本地图标…' });
+        const upload = U.el('button', { class: 'text-btn', type: 'button', text: NT.i18n.t('dlgUploadIcon') });
         upload.addEventListener('click', function () {
           const fileInput = U.$('#iconFile');
           fileInput.value = '';
           fileInput.onchange = function () {
             const file = fileInput.files && fileInput.files[0];
             if (!file) return;
-            U.readDataUrl(file).then(function (data) { input.value = data; U.toast('图标已读入，点击保存生效'); });
+            U.readDataUrl(file).then(function (data) { input.value = data; U.toast(NT.i18n.t('toastIconLoaded')); });
           };
           fileInput.click();
         });
@@ -211,9 +210,9 @@
       box.appendChild(row);
     }
     const actions = U.el('div', { class: 'dialog-actions' });
-    actions.appendChild(U.el('button', { class: 'secondary-btn', type: 'button', text: '取消', onclick: closeDialog }));
+    actions.appendChild(U.el('button', { class: 'secondary-btn', type: 'button', text: NT.i18n.t('dlgCancel'), onclick: closeDialog }));
     actions.appendChild(U.el('button', {
-      class: 'primary-btn', type: 'button', text: options.submitText || '保存',
+      class: 'primary-btn', type: 'button', text: options.submitText || NT.i18n.t('dlgSave'),
       onclick: function () {
         const values = {};
         Object.keys(inputs).forEach(function (key) { values[key] = inputs[key].value.trim(); });
@@ -234,7 +233,7 @@
     formDialog({
       title: title, fields: [{ key: 'value', label: label, value: value || '' }],
       onSubmit: function (values) {
-        if (!values.value) { U.toast('内容不能为空', true); return false; }
+        if (!values.value) { U.toast(NT.i18n.t('toastEmptyContent'), true); return false; }
         onSubmit(values.value);
       }
     });
@@ -246,9 +245,9 @@
       U.el('p', { class: 'dialog-note', text: message })
     ]);
     const actions = U.el('div', { class: 'dialog-actions' });
-    actions.appendChild(U.el('button', { class: 'secondary-btn', type: 'button', text: '取消', onclick: closeDialog }));
+    actions.appendChild(U.el('button', { class: 'secondary-btn', type: 'button', text: NT.i18n.t('dlgCancel'), onclick: closeDialog }));
     actions.appendChild(U.el('button', {
-      class: 'danger-btn', type: 'button', text: '确定',
+      class: 'danger-btn', type: 'button', text: NT.i18n.t('dlgOk'),
       onclick: function () { closeDialog(); onConfirm(); }
     }));
     box.appendChild(actions);
@@ -281,36 +280,36 @@
 
   /* ---- add / edit a tile --------------------------------------------------- */
   const SIZES = [
-    { value: '1x1', label: '标准 1×1' },
-    { value: '2x1', label: '宽磁贴 2×1' },
-    { value: '2x2', label: '大磁贴 2×2' }
+    { value: '1x1', labelKey: 'dlgSizeStandard' },
+    { value: '2x1', labelKey: 'dlgSizeWide' },
+    { value: '2x2', labelKey: 'dlgSizeLarge' }
   ];
 
   function editTile(itemId, folderId) {
     const found = itemId ? NT.state.findItem(itemId) : null;
     const item = found && found.item;
     const isFolder = item && item.type === 'folder';
-    const fields = [{ key: 'title', label: '名称', value: item ? item.title : '', placeholder: '例如：GitHub' }];
+    const fields = [{ key: 'title', label: NT.i18n.t('dlgName'), value: item ? item.title : '', placeholder: NT.i18n.t('dlgNameExample') }];
     if (!isFolder && (!item || item.type === 'link')) {
-      fields.push({ key: 'url', label: '网址', value: item ? item.url : '', placeholder: 'https://example.com' });
-      fields.push({ key: 'icon', label: '图标地址', type: 'icon', value: item ? item.icon : '' });
-      fields.push({ key: 'letter', label: '文字图标（网址图标不可用时显示）', value: item ? item.letter : '', placeholder: '留空自动生成' });
-      fields.push({ key: 'color', label: '背景色（如 #3b82f6，留空则透明）', value: item ? item.color : '' });
+      fields.push({ key: 'url', label: NT.i18n.t('dlgUrl'), value: item ? item.url : '', placeholder: 'https://example.com' });
+      fields.push({ key: 'icon', label: NT.i18n.t('dlgIconUrl'), type: 'icon', value: item ? item.icon : '' });
+      fields.push({ key: 'letter', label: NT.i18n.t('dlgLetter'), value: item ? item.letter : '', placeholder: NT.i18n.t('dlgLetterPlaceholder') });
+      fields.push({ key: 'color', label: NT.i18n.t('dlgColor'), value: item ? item.color : '' });
     }
-    fields.push({ key: 'size', label: '尺寸', type: 'select', options: SIZES, value: item ? item.size : '1x1' });
+    fields.push({ key: 'size', label: NT.i18n.t('dlgSize'), type: 'select', options: SIZES, value: item ? item.size : '1x1' });
     formDialog({
-      title: item ? (isFolder ? '编辑文件夹' : '编辑图标') : '添加图标',
+      title: item ? (isFolder ? NT.i18n.t('dlgEditFolder') : NT.i18n.t('dlgEditIcon')) : NT.i18n.t('dlgAddIcon'),
       fields: fields,
-      note: '图标与网址只保存在本机；留空图标时自动解析网站 favicon（可在「设置 → 通用」关闭），仍不可用则显示文字图标。',
+      note: NT.i18n.t('dlgIconNote'),
       actions: !item && !folderId ? [
-        { label: '从书签批量导入…', onclick: function () { importBookmarks(); } },
-        { label: '内置图标…', onclick: function () { NT.builtin.open(); } }
+        { label: NT.i18n.t('dlgFromBookmarks'), onclick: function () { importBookmarks(); } },
+        { label: NT.i18n.t('dlgBuiltinIcons'), onclick: function () { NT.builtin.open(); } }
       ] : [],
       onSubmit: function (values) {
-        if (!values.title) { U.toast('请填写名称', true); return false; }
+        if (!values.title) { U.toast(NT.i18n.t('toastNeedName'), true); return false; }
         const patch = { title: values.title, size: values.size || '1x1' };
         if (item && item.type === 'link') {
-          if (!values.url) { U.toast('请填写网址', true); return false; }
+          if (!values.url) { U.toast(NT.i18n.t('toastNeedUrl'), true); return false; }
           NT.icons.forget(values.url);
           Object.assign(patch, {
             url: U.normalizeUrl(values.url), icon: values.icon,
@@ -319,7 +318,7 @@
         }
         if (item) { Object.assign(item, patch); NT.state.changed({ grid: true }); }
         else if (folderId) {
-          if (!values.url) { U.toast('请填写网址', true); return false; }
+          if (!values.url) { U.toast(NT.i18n.t('toastNeedUrl'), true); return false; }
           const parent = NT.state.findItem(folderId);
           if (!parent || parent.item.type !== 'folder') return false;
           parent.item.children.push(Object.assign({ id: U.uid(), type: 'link' }, patch, {
@@ -339,13 +338,13 @@
   }
 
   function addFolder() {
-    prompt('新建文件夹', '文件夹名称', '新文件夹', function (name) {
+    prompt(NT.i18n.t('dlgNewFolder'), NT.i18n.t('dlgFolderName'), NT.i18n.t('dlgNewFolderName'), function (name) {
       NT.state.addItem({ id: U.uid(), type: 'folder', title: name, size: '1x1', children: [] });
     });
   }
 
   function addWidget(kind) {
-    NT.state.addItem({ id: U.uid(), type: 'widget', widget: kind, title: kind === 'todo' ? '待办' : '日历', size: '2x2' });
+    NT.state.addItem({ id: U.uid(), type: 'widget', widget: kind, title: kind === 'todo' ? NT.i18n.t('widgetTodo') : NT.i18n.t('widgetCalendar'), size: '2x2' });
   }
 
   /* ---- private folder --------------------------------------------------------
@@ -369,10 +368,10 @@
   function setPasswordDialog() {
     return new Promise(function (resolve) {
       formDialog({
-        title: '设为私密文件夹',
-        fields: [{ key: 'pwd', label: '访问密码（每个文件夹独立，密码不可找回）', type: 'password', placeholder: '请输入密码' }],
+        title: NT.i18n.t('dlgSetPrivate'),
+        fields: [{ key: 'pwd', label: NT.i18n.t('dlgPrivatePwdLabel'), type: 'password', placeholder: NT.i18n.t('dlgPwdPlaceholder') }],
         onSubmit: function (values) {
-          if (!values.pwd) { U.toast('密码不能为空', true); return false; }
+          if (!values.pwd) { U.toast(NT.i18n.t('toastNeedPwd'), true); return false; }
           const salt = makeSalt();
           hashPassword(salt, values.pwd).then(function (hash) { resolve({ salt: salt, hash: hash }); });
         }
@@ -383,12 +382,12 @@
     if (!isFolderLocked(item)) return Promise.resolve(true);
     return new Promise(function (resolve) {
       formDialog({
-        title: title || '私密文件夹',
-        fields: [{ key: 'pwd', label: '请输入密码以打开该文件夹', type: 'password', placeholder: '请输入密码' }],
+        title: title || NT.i18n.t('dlgPrivateTitle'),
+        fields: [{ key: 'pwd', label: NT.i18n.t('dlgUnlockLabel'), type: 'password', placeholder: NT.i18n.t('dlgPwdPlaceholder') }],
         onSubmit: function (values) {
           hashPassword(item.lockSalt, values.pwd || '').then(function (hash) {
             if (hash === item.lockHash) resolve(true);
-            else { U.toast('密码错误', true); resolve(false); }
+            else { U.toast(NT.i18n.t('toastWrongPwd'), true); resolve(false); }
           });
         }
       });
@@ -410,7 +409,7 @@
     const box = U.el('div', { class: 'dialog folder-dialog' });
     box.appendChild(U.el('h3', { text: folder.title }));
     const grid = U.el('div', { class: 'folder-grid' });
-    if (!folder.children.length) grid.appendChild(U.el('div', { class: 'folder-empty', text: '文件夹是空的，把桌面图标拖进来即可添加' }));
+    if (!folder.children.length) grid.appendChild(U.el('div', { class: 'folder-empty', text: NT.i18n.t('folderEmpty') }));
     folder.children.forEach(function (child) {
       const wrap = U.el('div', { class: 'folder-item' });
       const iconBox = U.el('div', { class: 'tile-icon is-letter' });
@@ -430,8 +429,8 @@
         e.preventDefault();
         if (fdCtx && fdCtx.press) return; // 长按拖动进行中，不弹菜单
         contextMenu(e.clientX, e.clientY, [
-          { label: '打开', action: function () { closeFolder(); U.openUrl(child.url, NT.state.data.config.iconBlank); } },
-          { label: '从文件夹移除', danger: true, action: function () {
+          { label: NT.i18n.t('menuOpen'), action: function () { closeFolder(); U.openUrl(child.url, NT.state.data.config.iconBlank); } },
+          { label: NT.i18n.t('menuRemoveFromFolder'), danger: true, action: function () {
             const i = folder.children.indexOf(child);
             if (i >= 0) folder.children.splice(i, 1);
             NT.state.changed({ grid: true });
@@ -458,54 +457,54 @@
     const item = found.item;
     const items = [];
     if (item.type === 'folder') {
-      items.push({ label: '重命名', action: function () { editTile(id); } });
-      items.push({ label: '添加图标到文件夹', action: function () { editTile(null, id); } });
+      items.push({ label: NT.i18n.t('menuRename'), action: function () { editTile(id); } });
+      items.push({ label: NT.i18n.t('menuAddToFolder'), action: function () { editTile(null, id); } });
       if (item.secret) {
-        items.push({ label: '取消私密文件夹', action: function () {
-          verifyPasswordDialog(item, '取消私密文件夹').then(function (ok) {
+        items.push({ label: NT.i18n.t('dlgUnsetPrivate'), action: function () {
+          verifyPasswordDialog(item, NT.i18n.t('dlgUnsetPrivate')).then(function (ok) {
             if (!ok) return;
             delete item.secret; delete item.lockSalt; delete item.lockHash;
             NT.state.changed({ grid: true });
-            U.toast('已取消私密文件夹');
+            U.toast(NT.i18n.t('toastPrivateUnset'));
           });
         } });
       } else {
-        items.push({ label: '设为私密文件夹', action: function () {
+        items.push({ label: NT.i18n.t('dlgSetPrivate'), action: function () {
           setPasswordDialog().then(function (payload) {
             if (!payload) return;
             item.secret = true; item.lockSalt = payload.salt; item.lockHash = payload.hash;
             NT.state.changed({ grid: true });
-            U.toast('已设为私密文件夹');
+            U.toast(NT.i18n.t('toastPrivateSet'));
           });
         } });
       }
     } else if (item.type === 'link') {
-      items.push({ label: '打开', action: function () { U.openUrl(item.url, NT.state.data.config.iconBlank); } });
-      items.push({ label: '编辑', action: function () { editTile(id); } });
-      items.push({ label: '复制名称与网址', action: function () {
-        if (navigator.clipboard) navigator.clipboard.writeText(item.title + ' ' + item.url).then(function () { U.toast('已复制'); }, function () {});
+      items.push({ label: NT.i18n.t('menuOpen'), action: function () { U.openUrl(item.url, NT.state.data.config.iconBlank); } });
+      items.push({ label: NT.i18n.t('menuEdit'), action: function () { editTile(id); } });
+      items.push({ label: NT.i18n.t('menuCopyNameUrl'), action: function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(item.title + ' ' + item.url).then(function () { U.toast(NT.i18n.t('toastCopied')); }, function () {});
       } });
-      items.push({ label: '重新解析网站图标', action: function () {
+      items.push({ label: NT.i18n.t('menuReResolveIcon'), action: function () {
         NT.icons.forget(item.url);
         NT.state.changed({ grid: true });
-        U.toast('正在重新解析图标');
+        U.toast(NT.i18n.t('toastReResolving'));
       } });
     } else {
-      items.push({ label: '重命名', action: function () {
-        prompt('重命名小组件', '名称', item.title, function (name) { item.title = name; NT.state.changed({ grid: true }); });
+      items.push({ label: NT.i18n.t('menuRename'), action: function () {
+        prompt(NT.i18n.t('dlgRenameWidget'), NT.i18n.t('dlgName'), item.title, function (name) { item.title = name; NT.state.changed({ grid: true }); });
       } });
     }
     items.push('-');
-    items.push({ label: '尺寸', action: null });
+    items.push({ label: NT.i18n.t('dlgSize'), action: null });
     SIZES.forEach(function (size) {
       items.push({
-        label: size.label, checked: (item.size || '1x1') === size.value,
+        label: NT.i18n.t(size.labelKey), checked: (item.size || '1x1') === size.value,
         action: function () { item.size = size.value; NT.state.changed({ grid: true }); }
       });
     });
     items.push('-');
-    items.push({ label: '删除', danger: true, action: function () {
-      NT.dialogs.confirm('删除「' + item.title + '」', '该操作不可撤销。', function () { NT.state.removeItem(id); });
+    items.push({ label: NT.i18n.t('menuDelete'), danger: true, action: function () {
+      NT.dialogs.confirm(NT.i18n.t('dlgDeleteTitle', [item.title]), NT.i18n.t('dlgIrreversible'), function () { NT.state.removeItem(id); });
     } });
     contextMenu(x, y, items);
   }
@@ -520,24 +519,24 @@
 
   function deskMenu(x, y) {
     contextMenu(x, y, [
-      { label: '添加图标', action: function () { editTile(); } },
-      { label: '添加小组件', action: function () {
+      { label: NT.i18n.t('dlgAddIcon'), action: function () { editTile(); } },
+      { label: NT.i18n.t('menuAddWidget'), action: function () {
         // 二级菜单：点击项的 click 冒泡会立刻关闭刚打开的菜单，延后一帧再弹。
         setTimeout(function () {
           contextMenu(x, y, [
-            { label: '日历小组件', action: function () { addWidget('calendar'); } },
-            { label: '待办小组件', action: function () { addWidget('todo'); } }
+            { label: NT.i18n.t('menuWidgetCalendar'), action: function () { addWidget('calendar'); } },
+            { label: NT.i18n.t('menuWidgetTodo'), action: function () { addWidget('todo'); } }
           ]);
         }, 0);
       } },
       '-',
-      { label: '新建桌面', action: function () {
-        prompt('新建桌面', '桌面名称', '桌面 ' + (NT.state.data.desks.length + 1), function (name) { NT.state.addDesk(name); });
+      { label: NT.i18n.t('dlgNewDesk'), action: function () {
+        prompt(NT.i18n.t('dlgNewDesk'), NT.i18n.t('dlgDeskName'), NT.i18n.t('deskNumbered', [NT.state.data.desks.length + 1]), function (name) { NT.state.addDesk(name); });
       } },
-      { label: '更换壁纸', action: function () { NT.wallpaper.pickFile(); } },
+      { label: NT.i18n.t('changeWallpaper'), action: function () { NT.wallpaper.pickFile(); } },
       '-',
-      { label: '设置', action: function () { NT.settings.open(); } },
-      { label: '备份', action: function () { quickBackup(); } }
+      { label: NT.i18n.t('menuSettings'), action: function () { NT.settings.open(); } },
+      { label: NT.i18n.t('menuBackup'), action: function () { quickBackup(); } }
     ]);
   }
 
@@ -545,18 +544,18 @@
     const d = NT.state.data.desks.find(function (item) { return item.id === deskId; });
     if (!d) return;
     contextMenu(x, y, [
-      { label: '切换到此桌面', action: function () { NT.state.setActiveDesk(deskId); } },
-      { label: '重命名', action: function () {
-        prompt('重命名桌面', '桌面名称', d.name, function (name) {
+      { label: NT.i18n.t('menuSwitchToDesk'), action: function () { NT.state.setActiveDesk(deskId); } },
+      { label: NT.i18n.t('menuRename'), action: function () {
+        prompt(NT.i18n.t('dlgRenameDesk'), NT.i18n.t('dlgDeskName'), d.name, function (name) {
           d.name = name; d.glyph = name.charAt(0); NT.state.changed({ desks: true });
         });
       } },
-      { label: '上移', action: function () { NT.desks.reorder(deskId, neighbor(deskId, -1)); } },
-      { label: '下移', action: function () { NT.desks.reorder(deskId, neighbor(deskId, 1)); } },
+      { label: NT.i18n.t('menuMoveUp'), action: function () { NT.desks.reorder(deskId, neighbor(deskId, -1)); } },
+      { label: NT.i18n.t('menuMoveDown'), action: function () { NT.desks.reorder(deskId, neighbor(deskId, 1)); } },
       '-',
-      { label: '删除桌面', danger: true, action: function () {
-        confirm('删除桌面「' + d.name + '」', '桌面内的图标也会一并删除，且无法撤销。', function () {
-          if (!NT.state.removeDesk(deskId)) U.toast('至少保留一个桌面', true);
+      { label: NT.i18n.t('menuDeleteDesk'), danger: true, action: function () {
+        confirm(NT.i18n.t('dlgDeleteDeskTitle', [d.name]), NT.i18n.t('dlgDeleteDeskDesc'), function () {
+          if (!NT.state.removeDesk(deskId)) U.toast(NT.i18n.t('toastKeepOneDesk'), true);
         });
       } }
     ]);
@@ -579,7 +578,7 @@
 
   function importBookmarks() {
     if (!NT.isExtension || !chrome.bookmarks) {
-      U.toast('书签导入仅在浏览器扩展环境可用', true);
+      U.toast(NT.i18n.t('toastBookmarksExtOnly'), true);
       return;
     }
     const pending = new Promise(function (resolve, reject) {
@@ -590,17 +589,17 @@
     });
     pending.then(function (tree) {
       const list = flattenBookmarks(tree, []);
-      if (!list.length) { U.toast('没有找到书签', true); return; }
-      confirm('从书签导入', '将新建「书签」桌面并导入 ' + list.length + ' 个链接。', function () {
-        const d = NT.state.addDesk('书签');
-        d.glyph = '书';
+      if (!list.length) { U.toast(NT.i18n.t('toastNoBookmarks'), true); return; }
+      confirm(NT.i18n.t('dlgImportBookmarks'), NT.i18n.t('dlgImportBookmarksDesc', [list.length]), function () {
+        const d = NT.state.addDesk(NT.i18n.t('deskBookmarks'));
+        d.glyph = NT.i18n.t('deskBookmarksGlyph');
         list.forEach(function (entry) {
           d.items.push({ id: U.uid(), type: 'link', title: entry.title, url: entry.url, icon: '', color: '', letter: '', size: '1x1' });
         });
         NT.state.changed({ all: true });
-        U.toast('已导入 ' + list.length + ' 个书签');
+        U.toast(NT.i18n.t('toastBookmarksImported', [list.length]));
       });
-    }).catch(function () { U.toast('读取书签失败', true); });
+    }).catch(function () { U.toast(NT.i18n.t('toastBookmarksReadFailed'), true); });
   }
 
   function init() {
