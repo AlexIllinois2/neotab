@@ -54,6 +54,7 @@
     NT.bus.on('state:change', onStateChange);
 
     NT.state.load()
+      .then(function () { return NT.builtin.migrate(); })
       .then(function () { return NT.wallpaper.loadUploaded(); })
       .then(function () {
         renderAll();
