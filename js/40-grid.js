@@ -144,7 +144,9 @@
       iconBox.classList.add('is-folder');
       if (NT.dialogs.isFolderLocked(item)) {
         // 私密文件夹：不渲染内容图标，只显示白色锁覆盖层。
-        iconBox.appendChild(U.el('span', { class: 'folder-lock', html: '<svg class="ico"><use href="#i-lock"/></svg>' }));
+        iconBox.appendChild(U.el('span', { class: 'folder-lock' }, [
+          U.el('svg', { class: 'ico' }, [U.svgUse('#i-lock')])
+        ]));
       } else {
         const agg = sameSiteInfo(item);
         if (agg) {

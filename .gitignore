@@ -3,7 +3,9 @@ Thumbs.db
 *.log
 *.zip
 *.crx
+*.xpi
 __pycache__/
 .tools-cache/
+/dist/
 
 .workbuddy/

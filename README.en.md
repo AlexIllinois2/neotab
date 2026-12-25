@@ -92,7 +92,6 @@ You can also preview it **without installing**: serve the repository root with a
 | --- | --- |
 | `storage` | Save settings, pages, icons and notes |
 | `bookmarks` | The user-triggered "bulk import from bookmarks" dialog and global search |
-| `favicon` | Read the browser's local favicon cache (`_favicon`), with a letter tile as fallback |
 | `unlimitedStorage` | Local wallpapers (compressed into IndexedDB) |
 | `optional_host_permissions` (`http://*/*`, `https://*/*`) | **Not granted by default.** Requested once for the specific host when a WebDAV address is entered and first connected; revocable at any time in `chrome://extensions` |
 
@@ -125,6 +124,8 @@ _locales/               UI dictionaries (zh_CN / en; add a directory for a new l
 assets/                 Hand-drawn default wallpaper SVG
 icons/                  Hand-drawn logo (SVG + PNG)
 tools/make-icons.py     Regenerate PNGs from SVG (requires Pillow; only after editing the logo)
+tools/pack-firefox.sh   One-command Firefox XPI build + AMO lint check (outputs to dist/)
+tools/pack_xpi.py       Core XPI packer (stdlib only; supports --firefox / -o)
 tools/smoke.py          Optional real-browser smoke test (Python 3.10+, websockets, local Chrome)
 screenshots/            Interface screenshots
 ```
@@ -137,6 +138,7 @@ No `npm install`, no bundling. Edit and reload the tab to see changes.
 python3 tools/smoke.py                 # 58 checks across three viewports: grid coverage, icon resolution, long-press drag sorting, WebDAV sync, zero console errors
 python3 tools/smoke.py --shots screenshots  # also write 6 interface screenshots to screenshots/
 python3 tools/make-icons.py            # only after editing icons/logo.svg
+./tools/pack-firefox.sh                # only for store submission: build Firefox XPI and run AMO linter
 ```
 
 ### Internationalization

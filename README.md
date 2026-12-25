@@ -61,7 +61,6 @@ cd neotab
 | --- | --- |
 | `storage` | 保存配置、桌面、图标、便签 |
 | `bookmarks` | 用户主动触发的「从书签批量导入」（添加图标对话框）和全局查找 |
-| `favicon` | 读取浏览器本地的网站图标缓存（`_favicon`），失败时回退文字图标 |
 | `unlimitedStorage` | 本地壁纸（压缩后存 IndexedDB，不会超过配额） |
 | `optional_host_permissions`（`http://*/*`、`https://*/*`） | **默认不生效**。仅在「设置 → 同步」填写 WebDAV 地址并首次连接时，向该站点单独申请一次访问权，可在 `chrome://extensions` 里随时撤销 |
 
@@ -94,6 +93,8 @@ _locales/              界面词典（zh_CN / en，新增语言只需加一个�
 assets/                自绘默认壁纸 SVG
 icons/                 自绘 Logo（SVG + PNG）
 tools/make-icons.py    由 SVG 重出 PNG（需 Pillow，仅改 Logo 时用）
+tools/pack-firefox.sh  一键生成并提交 AMO 校验的 Firefox XPI（输出 dist/）
+tools/pack_xpi.py      XPI 打包核心（标准库实现，支持 --firefox / -o）
 tools/smoke.py         可选的真浏览器冒烟测试（Python 3.10+、websockets、本机 Chrome）
 screenshots/           界面截图
 ```
@@ -106,6 +107,7 @@ screenshots/           界面截图
 python3 tools/smoke.py                 # 冒烟测试：58 项，含三种视口、网格铺满度、图标解析、长按拖动排序、WebDAV 同步与控制台零报错
 python3 tools/smoke.py --shots screenshots  # 额外输出 6 张界面截图到 screenshots/
 python3 tools/make-icons.py            # 仅在修改 icons/logo.svg 后重出 PNG
+./tools/pack-firefox.sh                # 仅提交商店时需要：出 Firefox XPI 并跑 AMO linter
 ```
 
 ### 国际化

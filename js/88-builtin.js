@@ -145,7 +145,7 @@
       U.el('button', {
         type: 'button', class: 'icon-btn', title: NT.i18n.t('builtinBackTitle'),
         onclick: close
-      }, [U.el('svg', { class: 'ico', html: '<use href="#i-close"/>' })])
+      }, [U.el('svg', { class: 'ico' }, [U.svgUse('#i-close')])])
     ]));
     const body = U.el('div', { class: 'builtin-body' });
     body.appendChild(section(NT.i18n.t('builtinSectionHtml'), NT.i18n.t('builtinSectionHtmlHint'), catalog().filter(function (e) { return e.kind === 'html'; })));

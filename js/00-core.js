@@ -7,13 +7,19 @@
 
   const $ = (selector, root) => (root || document).querySelector(selector);
   const $$ = (selector, root) => Array.prototype.slice.call((root || document).querySelectorAll(selector));
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function svgUse(href) {
+    const node = document.createElementNS(SVG_NS, 'use');
+    node.setAttribute('href', href);
+    return node;
+  }
 
   function el(tag, attrs, children) {
     const node = document.createElement(tag);
     if (attrs) Object.keys(attrs).forEach(function (key) {
       if (key === 'class') node.className = attrs[key];
       else if (key === 'text') node.textContent = attrs[key];
-      else if (key === 'html') node.innerHTML = attrs[key];
       else if (key === 'style') node.setAttribute('style', attrs[key]);
       else if (key.slice(0, 2) === 'on') node.addEventListener(key.slice(2).toLowerCase(), attrs[key]);
       else if (attrs[key] !== null && attrs[key] !== undefined && attrs[key] !== false) node.setAttribute(key, attrs[key]);
@@ -158,7 +164,7 @@
   };
 
   NT.util = {
-    $: $, $$: $$, el: el, clamp: clamp, uid: uid, debounce: debounce,
+    $: $, $$: $$, el: el, svgUse: svgUse, clamp: clamp, uid: uid, debounce: debounce,
     hash: hash, gradient: gradient, letter: letter, normalizeUrl: normalizeUrl,
     hostname: hostname, openUrl: openUrl, toast: toast,
     download: download, readText: readText, readDataUrl: readDataUrl,

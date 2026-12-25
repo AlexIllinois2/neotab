@@ -18,6 +18,7 @@
   'use strict';
 
   const NT = window.NT;
+  const U = NT.util;
   /* ---- constants ---------------------------------------------------------- */
   const SETTINGS_KEY = 'webdavConfig';
   const BACKUP_DIR = 'neotab-backup';
@@ -457,39 +458,46 @@
     }
   }
 
-  function escapeHtml(value) {
-    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-    return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => map[c]);
-  }
-
   function ensureDialog() {
     if (dialogNode) return;
-    const wrap = document.createElement('div');
-    wrap.className = 'neotab-webdav-mask';
-    wrap.innerHTML = `
-      <div class="neotab-webdav-dialog">
-        <div class="wd-title">__MSG_webdavTitle__<span class="wd-close" title="__MSG_close__">×</span></div>
-        <div class="wd-section">
-          <label>__MSG_webdavServerLabel__</label>
-          <input class="wd-url" type="text" placeholder="__MSG_webdavServerPlaceholder__">
-          <div class="wd-row">
-            <div class="wd-col"><label>__MSG_webdavUserLabel__</label><input class="wd-user" type="text" autocomplete="off"></div>
-            <div class="wd-col"><label>__MSG_webdavPwdLabel__</label><input class="wd-pass" type="password" autocomplete="new-password"></div>
-          </div>
-          <div class="wd-row">
-            <button class="wd-btn wd-save">__MSG_webdavSaveConfig__</button>
-            <button class="wd-btn wd-test">__MSG_webdavTestConn__</button>
-          </div>
-        </div>
-        <div class="wd-section wd-actions">
-          <button class="wd-btn wd-primary wd-backup">__MSG_webdavBackupCloud__</button>
-        </div>
-        <div class="wd-section">
-          <div class="wd-list-head">${NT.i18n.t('webdavListHead', [AUTO_KEEP_LIMIT])}<button class="wd-btn wd-sm wd-refresh">${NT.i18n.t('webdavRefresh')}</button></div>
-          <div class="wd-list"><div class="wd-empty">${NT.i18n.t('webdavNotLoaded')}</div></div>
-        </div>
-        <div class="wd-status"></div>
-      </div>`;
+    const wrap = U.el('div', { class: 'neotab-webdav-mask' });
+    wrap.appendChild(U.el('div', { class: 'neotab-webdav-dialog' }, [
+      U.el('div', { class: 'wd-title' }, [
+        '__MSG_webdavTitle__',
+        U.el('span', { class: 'wd-close', title: '__MSG_close__', text: '×' })
+      ]),
+      U.el('div', { class: 'wd-section' }, [
+        U.el('label', { text: '__MSG_webdavServerLabel__' }),
+        U.el('input', { class: 'wd-url', type: 'text', placeholder: '__MSG_webdavServerPlaceholder__' }),
+        U.el('div', { class: 'wd-row' }, [
+          U.el('div', { class: 'wd-col' }, [
+            U.el('label', { text: '__MSG_webdavUserLabel__' }),
+            U.el('input', { class: 'wd-user', type: 'text', autocomplete: 'off' })
+          ]),
+          U.el('div', { class: 'wd-col' }, [
+            U.el('label', { text: '__MSG_webdavPwdLabel__' }),
+            U.el('input', { class: 'wd-pass', type: 'password', autocomplete: 'new-password' })
+          ])
+        ]),
+        U.el('div', { class: 'wd-row' }, [
+          U.el('button', { class: 'wd-btn wd-save', text: '__MSG_webdavSaveConfig__' }),
+          U.el('button', { class: 'wd-btn wd-test', text: '__MSG_webdavTestConn__' })
+        ])
+      ]),
+      U.el('div', { class: 'wd-section wd-actions' }, [
+        U.el('button', { class: 'wd-btn wd-primary wd-backup', text: '__MSG_webdavBackupCloud__' })
+      ]),
+      U.el('div', { class: 'wd-section' }, [
+        U.el('div', { class: 'wd-list-head' }, [
+          NT.i18n.t('webdavListHead', [AUTO_KEEP_LIMIT]),
+          U.el('button', { class: 'wd-btn wd-sm wd-refresh', text: NT.i18n.t('webdavRefresh') })
+        ]),
+        U.el('div', { class: 'wd-list' }, [
+          U.el('div', { class: 'wd-empty', text: NT.i18n.t('webdavNotLoaded') })
+        ])
+      ]),
+      U.el('div', { class: 'wd-status' })
+    ]));
     NT.i18n.applyDom(wrap);
     document.body.appendChild(wrap);
     dialogNode = wrap;
@@ -555,29 +563,35 @@
     });
   }
 
+  function emptyRow(text) {
+    return U.el('div', { class: 'wd-empty', text: text });
+  }
+
   async function refreshList() {
     if (!dialogNode) return;
     const listEl = dialogNode.querySelector('.wd-list');
     if (!getConfig().url) {
-      listEl.innerHTML = '<div class="wd-empty">' + NT.i18n.t('webdavConfigFirstList') + '</div>';
+      listEl.replaceChildren(emptyRow(NT.i18n.t('webdavConfigFirstList')));
       return;
     }
-    listEl.innerHTML = '<div class="wd-empty">' + NT.i18n.t('webdavLoading') + '</div>';
+    listEl.replaceChildren(emptyRow(NT.i18n.t('webdavLoading')));
     try {
       const files = (await davList(BACKUP_DIR)).sort((a, b) => b.time - a.time);
       if (!files.length) {
-        listEl.innerHTML = '<div class="wd-empty">' + NT.i18n.t('webdavEmptyList') + '</div>';
+        listEl.replaceChildren(emptyRow(NT.i18n.t('webdavEmptyList')));
         return;
       }
-      listEl.innerHTML = files.map((f) => {
-        const t = f.time ? new Date(f.time).toLocaleString(NT.i18n.bcp47(), { hour12: false }) : '-';
-        return '<div class="wd-item"><span class="wd-item-name" title="' + escapeHtml(f.name) + '">' + escapeHtml(f.name) + '</span>' +
-          '<span class="wd-item-time">' + escapeHtml(t) + '</span>' +
-          '<span class="wd-restore" data-name="' + escapeHtml(f.name) + '">' + NT.i18n.t('webdavRestoreAction') + '</span>' +
-          '<span class="wd-del" data-name="' + escapeHtml(f.name) + '">' + NT.i18n.t('webdavDeleteAction') + '</span></div>';
-      }).join('');
+      listEl.replaceChildren(...files.map((f) => {
+        const time = f.time ? new Date(f.time).toLocaleString(NT.i18n.bcp47(), { hour12: false }) : '-';
+        return U.el('div', { class: 'wd-item' }, [
+          U.el('span', { class: 'wd-item-name', title: f.name, text: f.name }),
+          U.el('span', { class: 'wd-item-time', text: time }),
+          U.el('span', { class: 'wd-restore', 'data-name': f.name, text: NT.i18n.t('webdavRestoreAction') }),
+          U.el('span', { class: 'wd-del', 'data-name': f.name, text: NT.i18n.t('webdavDeleteAction') })
+        ]);
+      }));
     } catch (e) {
-      listEl.innerHTML = '<div class="wd-empty">' + NT.i18n.t('webdavListReadFailed', [escapeHtml(e.message)]) + '</div>';
+      listEl.replaceChildren(emptyRow(NT.i18n.t('webdavListReadFailed', [e.message])));
     }
   }
 
