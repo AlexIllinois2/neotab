@@ -17,7 +17,7 @@
       file: 'builtin/emotions.html'
     },
     {
-      id: 'video_crop', kind: 'html', title: '视频抽帧', desc: '裁剪视频并生成 FFmpeg 命令',
+      id: 'video_crop', kind: 'html', title: '视频裁剪', desc: '裁剪视频并生成 FFmpeg 命令',
       file: 'builtin/video_crop.html'
     },
     {

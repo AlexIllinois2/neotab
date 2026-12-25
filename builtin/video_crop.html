@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>视频精准抽帧工具</title>
+    <title>视频裁剪</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪚%3C/text%3E%3C/svg%3E">
     <style>
         :root {
@@ -12,42 +12,42 @@
             --bg-color: #f0f2f5;
         }
 
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
-            padding: 20px; 
-            max-width: 800px; 
-            margin: 0 auto; 
-            background-color: var(--bg-color); 
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: var(--bg-color);
             color: #333;
         }
 
-        .container { 
-            background: white; 
-            padding: 20px; 
-            border-radius: 12px; 
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
 
         h2 { margin-top: 0; color: #333; text-align: center; }
 
         /* 控制区 */
-        .controls { 
-            margin-bottom: 20px; 
-            padding: 15px; 
-            background: #fafafa; 
-            border-radius: 8px; 
-            border: 1px solid #eee; 
+        .controls {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #fafafa;
+            border-radius: 8px;
+            border: 1px solid #eee;
         }
 
         .control-group { margin-bottom: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        
+
         label { font-weight: 600; font-size: 14px; color: #555; }
         input[type="number"], input[type="file"] { padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
-        
+
         /* 视频容器 */
-        .video-wrapper { 
-            position: relative; 
-            display: inline-block; 
+        .video-wrapper {
+            position: relative;
+            display: inline-block;
             width: 100%;
             overflow: hidden;
             border-radius: 8px;
@@ -93,7 +93,7 @@
         /* 结果输出 */
         .result-area { margin-top: 20px; }
         textarea { width: 100%; height: 70px; font-family: monospace; padding: 10px; box-sizing: border-box; background: #f8f9fa; border: 1px solid #ddd; border-radius: 6px; resize: vertical; }
-        
+
         button { background: var(--primary-color); color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; }
         button:hover { background: #0056b3; }
 
@@ -105,7 +105,7 @@
 <body>
 
 <div class="container">
-    <h2>🎬 视频抽帧与裁剪工具</h2>
+    <h2>🎬 视频裁剪工具</h2>
 
     <!-- 控制区 -->
     <div class="controls">
@@ -113,7 +113,7 @@
             <label for="videoInput">1. 上传视频:</label>
             <input type="file" id="videoInput" accept="video/*">
         </div>
-        
+
         <div class="control-group">
             <label for="timeInput">2. 截取时间 (秒):</label>
             <input type="number" id="timeInput" value="0" step="0.1" min="0">
@@ -151,13 +151,13 @@
         <!-- 确认选区框 -->
         <div id="selectionBox" class="selection-overlay"></div>
     </div>
-    
+
     <div id="statusHint" class="status-hint">提示：点击画面设定坐标</div>
 
     <!-- 结果输出 -->
     <div class="result-area">
         <p>
-            <strong>当前尺寸:</strong> <span id="dimDisplay">宽: 0, 高: 0</span> | 
+            <strong>当前尺寸:</strong> <span id="dimDisplay">宽: 0, 高: 0</span> |
             <strong>选区:</strong> (<span id="x1Display">0</span>, <span id="y1Display">0</span>) -> (<span id="x2Display">0</span>, <span id="y2Display">0</span>)
         </p>
         <label>FFmpeg 裁剪命令:</label>
