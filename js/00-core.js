@@ -16,9 +16,11 @@
   }
 
   function el(tag, attrs, children) {
-    const node = document.createElement(tag);
+    const node = tag === 'svg'
+      ? document.createElementNS(SVG_NS, 'svg')
+      : document.createElement(tag);
     if (attrs) Object.keys(attrs).forEach(function (key) {
-      if (key === 'class') node.className = attrs[key];
+      if (key === 'class') node.setAttribute('class', attrs[key]);
       else if (key === 'text') node.textContent = attrs[key];
       else if (key === 'style') node.setAttribute('style', attrs[key]);
       else if (key.slice(0, 2) === 'on') node.addEventListener(key.slice(2).toLowerCase(), attrs[key]);
