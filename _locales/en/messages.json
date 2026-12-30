@@ -22,6 +22,9 @@
       }
     }
   },
+  "toastPermDenied": {
+    "message": "Site access denied: only browser-cached icons are available; original icons won't be stored locally"
+  },
   "btnResetAll": {
     "message": "Reset all data"
   },

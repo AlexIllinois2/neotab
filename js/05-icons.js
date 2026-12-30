@@ -83,7 +83,9 @@
     catch (e) { return ''; }
   }
   function chromeFavicon(url, size) {
-    if (!NT.isExtension || !url) return '';
+    // faviconEndpoint 探测未通过（老内核 / 分叉浏览器没注册 _favicon/ 端点）
+    // 时不发这类 URL——发了必然 ERR_FAILED，还刷屏。
+    if (!NT.isExtension || faviconEndpoint !== true || !url) return '';
     try {
       const favicon = new URL(chrome.runtime.getURL('/_favicon/'));
       favicon.searchParams.set('pageUrl', U.normalizeUrl(url));
@@ -91,6 +93,26 @@
       return favicon.toString();
     } catch (e) { return ''; }
   }
+
+  /* ---- _favicon/ 端点能力探测 ----------------------------------------------
+   * "favicon" 是 Chromium 127+ 才有的 MV3 权限；老内核会正常加载扩展但不注册
+   * _favicon/ 端点，所有请求 net::ERR_FAILED。启动时探测一次（能否加载一张
+   * 探针图），探测期间按不支持处理，避免窗口期刷错误。 */
+  let faviconEndpoint = null;   // null=未探测，true/false=探测结果
+  (function probeFaviconEndpoint() {
+    if (!NT.isExtension || typeof chrome === 'undefined' || !chrome.runtime) return;
+    faviconEndpoint = false;
+    const probe = new Image();
+    const timer = setTimeout(function () { faviconEndpoint = false; }, 1500);
+    probe.onload = function () { clearTimeout(timer); faviconEndpoint = true; };
+    probe.onerror = function () { clearTimeout(timer); faviconEndpoint = false; };
+    try {
+      const u = new URL(chrome.runtime.getURL('/_favicon/'));
+      u.searchParams.set('pageUrl', 'https://www.google.com/');
+      u.searchParams.set('size', '32');
+      probe.src = u.toString();
+    } catch (e) { clearTimeout(timer); faviconEndpoint = false; }
+  })();
 
   /* Ordered, de-duplicated candidate list for one tile. Each entry carries a
      clarity rank (lower = preferred when sizes tie): 0 user-set;
@@ -269,6 +291,34 @@
     return /^(data:|blob:|chrome-extension:)/i.test(src) ||
       !/^[a-z][a-z0-9+.-]*:/i.test(src);
   }
+  /* 缺字节 + 没权限时，武装一次性点击监听：用户在新标签页的第一次点击
+     （用户手势）弹全站权限申请。拒绝则 7 天内不再打扰。授权后清掉本会话
+     的抓取失败标记并重新开窗解析，让字节真正落盘。 */
+  const PERM_DENY_KEY = 'neotab.permDeniedAt';
+  const PERM_DENY_TTL = 7 * 24 * 60 * 60 * 1000;
+  function maybePromptPermission(dirty) {
+    if (!hasPermissionsApi() || !dirty) return;
+    chrome.permissions.contains({ origins: allSitesOrigins() }, function (ok) {
+      if (ok) return;
+      let deniedAt = 0;
+      try { deniedAt = Number(localStorage.getItem(PERM_DENY_KEY)) || 0; } catch (e) {}
+      if (Date.now() - deniedAt < PERM_DENY_TTL) return;
+      const arm = function () {
+        document.removeEventListener('click', arm, true);
+        requestAllSites(function (granted) {
+          if (granted) {
+            Object.keys(bytesTried).forEach(function (key) { delete bytesTried[key]; });
+            resolvePass();
+          } else {
+            try { localStorage.setItem(PERM_DENY_KEY, String(Date.now())); } catch (e) {}
+            U.toast(NT.i18n.t('toastPermDenied'));
+          }
+        });
+      };
+      document.addEventListener('click', arm, true);
+    });
+  }
+
   /* 解析一批站点：检查字节缓存，缺字节的站点开解析窗口并触发一次渲染，
      让可见磁贴的级联去联网解析。gesture=true 时先尽力申请全站权限。 */
   function resolvePass(gesture) {
@@ -295,7 +345,10 @@
             if (cache[h] && !cache[h].src) { delete cache[h]; save(); }   // 清掉失败毒化，允许重试
           }
         }).catch(function () {}).then(function () {
-          if (--left === 0 && dirty && NT.grid && NT.grid.render) NT.grid.render();
+          if (--left === 0) {
+            if (dirty && NT.grid && NT.grid.render) NT.grid.render();
+            maybePromptPermission(dirty);
+          }
         });
       });
     };
