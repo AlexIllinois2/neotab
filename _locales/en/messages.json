@@ -23,7 +23,7 @@
     }
   },
   "toastPermDenied": {
-    "message": "Site access denied: only browser-cached icons are available; original icons won't be stored locally"
+    "message": "Site access denied, original icons can't be stored; retry via Settings → Icons → \"Clear cache and re-resolve\""
   },
   "btnResetAll": {
     "message": "Reset all data"

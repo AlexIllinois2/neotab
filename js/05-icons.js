@@ -275,15 +275,15 @@
   /* 尽力拿"最高权限"：全部 http(s) 站点。没有就当场弹申请（须在用户手势
      里调用才会真正弹窗；初始化等非手势时机申请会静默失败）。 */
   function requestAllSites(cb) {
-    if (!hasPermissionsApi()) { cb(false); return; }
+    if (!hasPermissionsApi()) { cb(false, ''); return; }
     chrome.permissions.contains({ origins: allSitesOrigins() }, function (ok) {
-      if (ok) { cb(true); return; }
+      if (ok) { cb(true, ''); return; }
       try {
         chrome.permissions.request({ origins: allSitesOrigins() }, function (g) {
-          const err = chrome.runtime.lastError && chrome.runtime.lastError.message;
-          cb(!!g && !err);
+          const err = (chrome.runtime.lastError && chrome.runtime.lastError.message) || '';
+          cb(!!g && !err, err);
         });
-      } catch (e) { cb(false); }
+      } catch (e) { cb(false, String(e && e.message || e)); }
     });
   }
   /* 本地可显示（零网络）的候选：本地数据、扩展内部 URL、无协议的扩展内相对路径。 */
@@ -292,27 +292,30 @@
       !/^[a-z][a-z0-9+.-]*:/i.test(src);
   }
   /* 缺字节 + 没权限时，武装一次性点击监听：用户在新标签页的第一次点击
-     （用户手势）弹全站权限申请。拒绝则 7 天内不再打扰。授权后清掉本会话
-     的抓取失败标记并重新开窗解析，让字节真正落盘。 */
-  const PERM_DENY_KEY = 'neotab.permDeniedAt';
-  const PERM_DENY_TTL = 7 * 24 * 60 * 60 * 1000;
+     （用户手势）弹全站权限申请。按用户要求"没有权限就弹申请"：不做持久
+     冷却——每个新标签页只要仍缺字节且未授权就再武装一次；手势失效类错误
+     不算拒绝，换一次点击重试（最多两次）。授权后清掉本会话的抓取失败
+     标记并重新开窗解析，让字节真正落盘。 */
   function maybePromptPermission(dirty) {
     if (!hasPermissionsApi() || !dirty) return;
     chrome.permissions.contains({ origins: allSitesOrigins() }, function (ok) {
       if (ok) return;
-      let deniedAt = 0;
-      try { deniedAt = Number(localStorage.getItem(PERM_DENY_KEY)) || 0; } catch (e) {}
-      if (Date.now() - deniedAt < PERM_DENY_TTL) return;
+      let tries = 0;
       const arm = function () {
         document.removeEventListener('click', arm, true);
-        requestAllSites(function (granted) {
+        tries += 1;
+        requestAllSites(function (granted, err) {
           if (granted) {
             Object.keys(bytesTried).forEach(function (key) { delete bytesTried[key]; });
             resolvePass();
-          } else {
-            try { localStorage.setItem(PERM_DENY_KEY, String(Date.now())); } catch (e) {}
-            U.toast(NT.i18n.t('toastPermDenied'));
+            return;
           }
+          // 手势失效等环境性失败：不是用户拒绝，下一个点击再弹（限两次）。
+          if (err && /gesture|activation|user/i.test(err) && tries < 2) {
+            document.addEventListener('click', arm, true);
+            return;
+          }
+          U.toast(NT.i18n.t('toastPermDenied'));
         });
       };
       document.addEventListener('click', arm, true);
