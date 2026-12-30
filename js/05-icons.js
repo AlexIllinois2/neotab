@@ -7,8 +7,8 @@
  *      at SVG or 192px bitmaps; extension only, needs the optional
  *      "site access" permission granted from Settings → 通用),
  *   4. the site's own apple-touch-icon files (usually 180×180) and favicon.ico,
- *   5. Chrome's own `_favicon/` cache (extension only — the existing
- *      "favicon" permission, no host permissions and no extra requests),
+ *   5. Chrome's own `_favicon/` cache (Chromium 127+ only, runtime-probed;
+ *      silently absent on Firefox / older kernels),
  *   6. optionally a public icon service (off by default).
  *
  * Only hosts the user added are ever contacted. Nothing is uploaded, no
