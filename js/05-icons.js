@@ -4,8 +4,8 @@
  *   1. a URL / data URL the user set on the tile (including uploaded icons),
  *   2. a previously resolved URL from a small localStorage cache,
  *   3. icons the site declares in its page HTML (<link rel="icon"> — may point
- *      at SVG or 192px bitmaps; extension only, host_permissions declared in
- *      manifest so site access is granted on install),
+ *      at SVG or 192px bitmaps; extension only, needs optional_host_permissions
+ *      granted via the browser's native prompt in a user gesture),
  *   4. the site's own apple-touch-icon files (usually 180×180) and favicon.ico,
  *   5. Chrome's own `_favicon/` cache (Chromium 127+ only, runtime-probed;
  *      silently absent on Firefox / older kernels),
@@ -266,16 +266,50 @@
    * 后关闭。渲染永远只读本地；chrome-extension:（_favicon/）与本地 data:
    * 不算网络请求，任何渲染都可用。允许开窗的时机见文件头部说明。 */
   const resolving = {};            // host → 允许联网解析
-  /* 最高权限已在 manifest.json 的 host_permissions 中直接声明
-     （所有 http/https 源），Chrome / Firefox MV3 安装即授予，扩展页
-     fetch 全站绕过 CORS。故运行时不再调用 permissions.request 或弹任何
-     授权提示——Firefox 的运行时申请体验与 Chrome 不同，会变成骚扰循环。
-     这里仅作同步直通，保留回调签名供各触发点调用。 */
-  function requestAllSites(cb) { cb(true, ''); }
+  function allSitesOrigins() { return ['http://*/*', 'https://*/*']; }
+  function hasPermissionsApi() {
+    return NT.isExtension && typeof chrome !== 'undefined' && !!chrome.permissions;
+  }
+  /* 尽力拿最高权限（全站 http/https），权限来自 manifest 的
+     optional_host_permissions。必须在【用户手势处理函数里同步】直接调用：
+     不能先 contains 再在异步回调里 request——那会丢失 user activation，
+     Firefox 尤其严格，会静默失败。已授予时 request 静默返回 true、不弹框。 */
+  function requestAllSites(cb) {
+    if (!hasPermissionsApi()) { cb(false, ''); return; }
+    try {
+      chrome.permissions.request({ origins: allSitesOrigins() }, function (g) {
+        const err = (chrome.runtime.lastError && chrome.runtime.lastError.message) || '';
+        cb(!!g && !err, err);
+      });
+    } catch (e) { cb(false, String(e && e.message || e)); }
+  }
   /* 本地可显示（零网络）的候选：本地数据、扩展内部 URL、无协议的扩展内相对路径。 */
   function offlineSafe(src) {
     return /^(data:|blob:|chrome-extension:)/i.test(src) ||
       !/^[a-z][a-z0-9+.-]*:/i.test(src);
+  }
+  /* 缺字节 + 无权限时，武装一次性点击监听：用户在新标签页的第一次点击
+     （原生手势）同步弹浏览器【原生权限框】，不是自定义 toast。授权后清掉本
+     会话抓取失败标记、重新解析落盘；拒绝则本页不再武装，避免骚扰。
+     这覆盖三种场景：about:debugging 临时加载（不弹安装权限提示）、AMO 新装、
+     AMO 更新新增权限（Firefox bug 1893232 不显示新 host 权限）。 */
+  let permArmed = false;
+  function maybePromptPermission(dirty) {
+    if (!hasPermissionsApi() || !dirty || permArmed) return;
+    chrome.permissions.contains({ origins: allSitesOrigins() }, function (ok) {
+      if (ok) return;
+      permArmed = true;
+      const arm = function () {
+        document.removeEventListener('click', arm, true);
+        requestAllSites(function (granted) {
+          if (granted) {
+            Object.keys(bytesTried).forEach(function (key) { delete bytesTried[key]; });
+            resolvePass();
+          }
+        });
+      };
+      document.addEventListener('click', arm, true);
+    });
   }
 
   /* 解析一批站点：检查字节缓存，缺字节的站点开解析窗口并触发一次渲染，
@@ -306,6 +340,7 @@
         }).catch(function () {}).then(function () {
           if (--left === 0) {
             if (dirty && NT.grid && NT.grid.render) NT.grid.render();
+            maybePromptPermission(dirty);
           }
         });
       });

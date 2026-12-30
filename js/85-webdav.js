@@ -248,13 +248,15 @@
   }
 
   async function pruneAutoBackups() {
-    // Only auto snapshots rotate; manual ones are kept forever.
+    // Only auto snapshots rotate; manual ones are kept forever. Old versions
+    // also left a fixed latest.json pointer here — delete it once seen.
     try {
-      const files = (await davList(BACKUP_DIR))
-        .filter((f) => f.name !== 'latest.json' && /^neotab-auto-/.test(f.name))
-        .sort((a, b) => b.time - a.time);
-      for (let i = AUTO_KEEP_LIMIT; i < files.length; i++) {
-        await deleteFile(BACKUP_DIR + '/' + files[i].name);
+      const files = (await davList(BACKUP_DIR)).sort((a, b) => b.time - a.time);
+      const legacy = files.find((f) => f.name === 'latest.json');
+      if (legacy) await deleteFile(BACKUP_DIR + '/' + legacy.name);
+      const autos = files.filter((f) => /^neotab-auto-/.test(f.name));
+      for (let i = AUTO_KEEP_LIMIT; i < autos.length; i++) {
+        await deleteFile(BACKUP_DIR + '/' + autos[i].name);
       }
     } catch (e) {
       console.warn('[webdav] 清理过期备份失败', e);
@@ -294,7 +296,6 @@
     try {
       const name = (isAuto ? 'neotab-auto-' : 'neotab-') + stamp() + '.json';
       await putWithRetry(BACKUP_DIR + '/' + name, body);
-      await putWithRetry(BACKUP_DIR + '/latest.json', body);
       await pruneAutoBackups();
       // Advance the watermark so our own upload is not pulled back as newer.
       cfg.lastSync = payload._time;
@@ -350,11 +351,13 @@
   }
 
   async function fetchLatest() {
-    const url = joinUrl(getConfig().url, BACKUP_DIR + '/latest.json');
-    const res = await sendDav(url, 'GET');
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error(explainFailure(res, url));
-    const obj = JSON.parse(await res.text());
+    // 不再有固定的 latest.json 指针：列出目录，取服务端时间最新的备份。
+    // 旧版本留下的 latest.json 一并忽略。
+    const files = (await davList(BACKUP_DIR))
+      .filter((f) => f.name !== 'latest.json' && /^neotab-/.test(f.name))
+      .sort((a, b) => b.time - a.time);
+    if (!files.length) return null;
+    const obj = JSON.parse(await getFile(BACKUP_DIR + '/' + files[0].name));
     if (!obj || !obj._neotabWebdav || !obj.data) throw new Error(NT.i18n.t('errBadFormat'));
     return { time: obj._time || 0, data: obj.data };
   }
@@ -589,7 +592,9 @@
     }
     listEl.replaceChildren(emptyRow(NT.i18n.t('webdavLoading')));
     try {
-      const files = (await davList(BACKUP_DIR)).sort((a, b) => b.time - a.time);
+      const files = (await davList(BACKUP_DIR))
+        .filter((f) => f.name !== 'latest.json')
+        .sort((a, b) => b.time - a.time);
       if (!files.length) {
         listEl.replaceChildren(emptyRow(NT.i18n.t('webdavEmptyList')));
         return;

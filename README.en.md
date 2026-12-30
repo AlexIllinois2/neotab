@@ -50,8 +50,8 @@ All controls live in **Settings → General → Site icons**: automatic resoluti
 | | |
 | --- | --- |
 | Enabling it | Enter a server address; the first connection requests `optional_host_permissions` on demand. HTTP Basic auth connects straight to your own server (some providers require an app password instead of the login password) |
-| Files | `<address>/neotab-backup/` receives `neotab-<timestamp>.json` (manual) / `neotab-auto-<timestamp>.json` (automatic), plus an updated `latest.json`. The **10 most recent** automatic backups are kept; manual ones are never pruned |
-| Automatic sync | Every change uploads after a **3-second debounce**; opening a new tab checks `latest.json` and applies a newer cloud copy, using a `_time` watermark to avoid two devices overwriting each other |
+| Files | `<address>/neotab-backup/` receives `neotab-<timestamp>.json` (manual) / `neotab-auto-<timestamp>.json` (automatic). The **10 most recent** automatic backups are kept; manual ones are never pruned |
+| Automatic sync | Every change uploads after a **3-second debounce**; opening a new tab lists the directory and applies the newest cloud copy if newer, using a `_time` watermark to avoid two devices overwriting each other |
 | Panel | Save config / test connection / back up now / cloud backup list (restore, delete, refresh). Restore asks for confirmation and reloads on success; 401/403 and cross-origin redirects have dedicated error messages |
 
 Server address, username, app password and the `lastSync` watermark are stored in the browser's `localStorage` under `webdavConfig` and are sent only to the server you configured. Backups contain pages, icons, folders, settings, notes and todos; **wallpaper images are not uploaded** (they live in local IndexedDB), though wallpaper type / preset / blur / dim are synced, so a new device needs the local image selected once more.

@@ -641,14 +641,16 @@ async def run(args: argparse.Namespace) -> int:
             check("保存配置写入 webdavConfig",
                   cfg.get("url") == "http://127.0.0.1:9/dav/" and cfg.get("username") == "smoke")
 
-            # 手动备份：首次 PUT 409 -> 自动 MKCOL 建目录 -> 重试 -> 写 latest.json
+            # 手动备份：首次 PUT 409 -> 自动 MKCOL 建目录 -> 重试（不再写 latest.json）
             await c.evaluate("document.querySelector('.webdav-inline-host .wd-backup').click()")
             await asyncio.sleep(0.9)
             up = await c.evaluate("""(() => {
               const D = window.__dav, base = 'dav/neotab-backup/';
               const names = Object.keys(D.files);
+              const manual = names.filter(n => n.indexOf(base + 'neotab-') === 0
+                && n.indexOf(base + 'neotab-auto-') !== 0 && n.endsWith('.json'));
               let payload = null;
-              try { payload = JSON.parse(D.files[base + 'latest.json']); } catch (e) {}
+              try { payload = JSON.parse(D.files[manual[0]]); } catch (e) {}
               return {
                 names: names,
                 methods: D.calls.map(x => x.m),
@@ -669,12 +671,13 @@ async def run(args: argparse.Namespace) -> int:
             check("HTTP Basic 认证头正确",
                   up["auth"] == "Basic " + base64.b64encode(b"smoke:secret").decode(),
                   up["auth"])
-            check("备份写入时间戳文件 + latest.json（neotab 格式）",
+            check("备份写入时间戳文件（neotab 格式，无 latest.json）",
                   len(manual) == 1 and up["marker"] == 1 and up["format"] == "neotab"
-                  and up["desks"] > 0 and up["kind"] == "manual",
+                  and up["desks"] > 0 and up["kind"] == "manual"
+                  and not any(n.endswith("latest.json") for n in up["names"]),
                   str(manual))
             check("同步水位与云端备份列表刷新",
-                  bool(up["lastSync"]) and "备份成功" in up["status"] and up["items"] >= 2,
+                  bool(up["lastSync"]) and "备份成功" in up["status"] and up["items"] >= 1,
                   up["status"])
 
             if shots:
@@ -710,13 +713,16 @@ async def run(args: argparse.Namespace) -> int:
               const autos = Object.keys(D.files).filter(n => n.indexOf(base + 'neotab-auto-') === 0);
               const manual = Object.keys(D.files).filter(n => n.indexOf(base + 'neotab-') === 0
                 && n.indexOf(base + 'neotab-auto-') !== 0 && n !== base + 'latest.json');
-              let payload = null;
-              try { payload = JSON.parse(D.files[base + 'latest.json']); } catch (e) {}
+              let kind = null;
+              try {
+                kind = JSON.parse(D.files[D.calls.filter(x => x.m === 'PUT'
+                  && x.p.indexOf(base + 'neotab-auto-') === 0).pop().p])._kind;
+              } catch (e) {}
               return {
                 autos: autos.length, manual: manual.length,
                 deletes: D.calls.filter(x => x.m === 'DELETE').length,
                 puts: D.calls.filter(x => x.m === 'PUT').map(x => x.p),
-                kind: payload && payload._kind
+                kind: kind
               };
             })()""")
             check("内容变更 3 秒防抖自动上传",
@@ -746,15 +752,17 @@ async def run(args: argparse.Namespace) -> int:
                   not noop["puts"] and noop["autos"] == 10,
                   f'PUT {len(noop["puts"])} 次 / {noop["autos"]} 份')
 
-            # 启动拉取：云端有更新的 neotab 格式备份 -> 应用到本地
+            # 启动拉取：云端有更新的 neotab 格式备份 -> 列目录选中 -> 应用到本地
             await c.evaluate("""(() => {
-              const D = window.__dav, k = 'dav/neotab-backup/latest.json';
+              const D = window.__dav, base = 'dav/neotab-backup/';
+              const k = base + 'neotab-cloudtest.json';
               D.files[k] = JSON.stringify({
                 _neotabWebdav:1, _time:Date.now() + 60000, _version:2, _kind:'manual',
                 data:{format:'neotab', version:1, config:{}, activeDeskId:'cloud', notes:'', todos:[],
                   desks:[{id:'cloud', name:'云端备份', glyph:'云', items:[
                     {id:'ci1', type:'link', title:'云端站点', url:'https://example.com', size:'1x1'}]}]}
               });
+              D.mtime[k] = Date.now() + 7200000;
               D.calls.length = 0;
               window.__beforeSync = NT.state.data.desks.map(d => d.name);
               return window.__beforeSync;
