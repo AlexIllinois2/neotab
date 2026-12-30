@@ -80,6 +80,9 @@
         renderAll();
         bindApp();
         document.body.dataset.ready = '1';
+        // 初始化解析：为没有字节缓存的站点开一次解析窗口（不弹权限申请），
+        // 这是允许联网的三类时机之一。之后渲染不再自动联网。
+        if (NT.icons && NT.icons.resolvePass) NT.icons.resolvePass();
         NT.bus.emit('ready');
       })
       .catch(function (err) {

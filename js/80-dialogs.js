@@ -316,15 +316,22 @@
             letter: values.letter, color: values.color
           });
         }
-        if (item) { Object.assign(item, patch); NT.state.changed({ grid: true }); }
+        if (item) {
+          Object.assign(item, patch);
+          // 编辑了 URL / 图标：重新开一次解析窗口（用户手势）。
+          if (NT.icons && NT.icons.noteItem) NT.icons.noteItem(item);
+          NT.state.changed({ grid: true });
+        }
         else if (folderId) {
           if (!values.url) { U.toast(NT.i18n.t('toastNeedUrl'), true); return false; }
           const parent = NT.state.findItem(folderId);
           if (!parent || parent.item.type !== 'folder') return false;
-          parent.item.children.push(Object.assign({ id: U.uid(), type: 'link' }, patch, {
+          const child = Object.assign({ id: U.uid(), type: 'link' }, patch, {
             url: U.normalizeUrl(values.url || ''), icon: values.icon || '',
             letter: values.letter || '', color: values.color || ''
-          }));
+          });
+          parent.item.children.push(child);
+          if (NT.icons && NT.icons.noteItem) NT.icons.noteItem(child);
           NT.state.changed({ grid: true });
           openFolder(folderId);
         } else {
@@ -486,6 +493,8 @@
       } });
       items.push({ label: NT.i18n.t('menuReResolveIcon'), action: function () {
         NT.icons.forget(item.url);
+        // 手势上下文：重新开解析窗口并尽力弹全站权限申请。
+        if (NT.icons.noteItem) NT.icons.noteItem(item);
         NT.state.changed({ grid: true });
         U.toast(NT.i18n.t('toastReResolving'));
       } });
@@ -597,6 +606,8 @@
           d.items.push({ id: U.uid(), type: 'link', title: entry.title, url: entry.url, icon: '', color: '', letter: '', size: '1x1' });
         });
         NT.state.changed({ all: true });
+        // 批量导入：为整桌新站点开一轮解析窗口（导入是用户手势）。
+        if (NT.icons && NT.icons.resolvePass) NT.icons.resolvePass(true);
         U.toast(NT.i18n.t('toastBookmarksImported', [list.length]));
       });
     }).catch(function () { U.toast(NT.i18n.t('toastBookmarksReadFailed'), true); });

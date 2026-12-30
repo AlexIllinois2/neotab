@@ -234,6 +234,9 @@
     NT.state.replace(result.data);
     // 云端内容已落地：记指纹，防止 replace 触发的推送把拉来的数据原样推回去。
     markSynced();
+    // 恢复 / 拉取可能带来本机没有字节缓存的新站点：开一轮初始化解析
+    //（不弹权限申请；自动同步没有用户手势，弹了也弹不出来）。
+    if (NT.icons && NT.icons.resolvePass) NT.icons.resolvePass();
     return result;
   }
 

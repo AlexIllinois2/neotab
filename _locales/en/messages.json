@@ -12,29 +12,15 @@
     "message": "Import backup"
   },
   "btnRefreshIcons": {
-    "message": "Clear cache and re-resolve"
-  },
-  "btnGrantIcons": {
-    "message": "Grant & cache icons"
+    "message": "Clear cache and re-resolve (requests site access)"
   },
   "iconCacheStatus": {
-    "message": "Icons for $a$ site(s) are stored locally; tiles no longer re-request them. Grant site access to keep the original high-res files.",
+    "message": "Icons for $a$ site(s) are cached locally; rendering never touches the network. Missing icons are resolved when adding / editing tiles and on new-tab init; rebuild here manually.",
     "placeholders": {
       "a": {
         "content": "$1"
       }
     }
-  },
-  "toastIconCacheGranted": {
-    "message": "Granted for $a$ site(s): icons are being cached locally, future opens need no network",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "toastIconCacheDenied": {
-    "message": "Not granted: icons will keep loading from the network"
   },
   "btnResetAll": {
     "message": "Reset all data"

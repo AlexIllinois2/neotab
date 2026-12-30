@@ -325,6 +325,8 @@ async def run(args: argparse.Namespace) -> int:
               const badBox=document.createElement('div'); badBox.className='tile-icon';
               badBox.style.cssText='position:fixed;top:4px;left:80px;width:64px;height:64px;z-index:99999';
               const badImg=document.createElement('img'); badBox.appendChild(badImg); document.body.appendChild(badBox);
+              // 渲染默认不联网（门关）；先 noteItem 开一次解析窗口，失败才会写入 miss。
+              if (NT.icons.noteItem) NT.icons.noteItem({type:'link',url:'https://neotab-miss-smoke.invalid/'});
               await new Promise(function(resolve){
                 const timer=setInterval(function(){
                   if(badBox.classList.contains('is-letter')){clearInterval(timer);resolve();}

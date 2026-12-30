@@ -12,29 +12,15 @@
     "message": "导入备份"
   },
   "btnRefreshIcons": {
-    "message": "清除缓存并重新解析"
-  },
-  "btnGrantIcons": {
-    "message": "授权并缓存图标"
+    "message": "清除缓存并重新解析（申请站点权限）"
   },
   "iconCacheStatus": {
-    "message": "已把 $a$ 个站点的图标图片存进本地，打开桌面 / 文件夹不再重复联网请求；点「授权并缓存图标」可存住原始高清图。",
+    "message": "已缓存 $a$ 个站点的图标图片，渲染不再自动联网。新增 / 编辑磁贴和打开新标签页时会解析缺失的图标；这里可手动重建。",
     "placeholders": {
       "a": {
         "content": "$1"
       }
     }
-  },
-  "toastIconCacheGranted": {
-    "message": "已授权 $a$ 个站点：正在把图标缓存到本地，之后打开不再联网加载",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "toastIconCacheDenied": {
-    "message": "未授权：图标将继续联网加载"
   },
   "btnResetAll": {
     "message": "重置全部数据"

@@ -925,6 +925,9 @@
       if (!target) return;
       if (typeof index === 'number') target.items.splice(index, 0, item);
       else target.items.push(item);
+      // 新磁贴开一次解析窗口（用户手势，顺带弹全站权限申请）——允许联网
+      // 解析图标的三类时机之一；之后渲染不再自动联网。
+      if (NT.icons && NT.icons.noteItem) NT.icons.noteItem(item);
       state.changed({ grid: true });
     },
     removeItem: function (id) {

@@ -15,14 +15,16 @@
  * analytics, no fixed third-party endpoint unless step 6 is explicitly
  * enabled. Unresolvable tiles fall back to their generated letter icon.
  *
- * Once an icon settles, its image bytes live in three layers:
- *   1. in-memory map — same page session: folder reopen / re-layout serves
- *      synchronously, zero requests, works offline,
- *   2. IndexedDB (`icon.<host>`) — survives reloads, offline included,
- *   3. population: fetch the settled URL (needs site access); when blocked
- *      (ungranted / CORS) fall back to Chrome's `_favicon/` endpoint —
- *      same-origin, zero network, no extra permissions — so every install
- *      gets an offline picture, not just granted ones.
+ * WHEN the network may be touched — strictly gated by `resolving[host]`:
+ *   1. adding / editing a tile (user gesture; also pops the all-sites
+ *      permission request if not granted yet),
+ *   2. page initialization (init pass — retries hosts that have no cached
+ *      bytes yet, no dialog),
+ *   3. manual refresh in Settings / "re-resolve" in the tile menu
+ *      (user gesture; requests the all-sites permission first).
+ * Every other render serves only local data: memory map → IndexedDB bytes →
+ * `chrome-extension://_favicon/` (Chrome's own cache, zero network) → letter.
+ * Nothing else in the code path is allowed to auto-request icons.
  */
 (function (global) {
   'use strict';
@@ -238,6 +240,86 @@
     return 'man.' + x.toString(36);
   }
 
+  /* ---- 解析调度：联网只发生在白名单时机 ------------------------------------
+   * resolving[host] 是"允许该站点联网解析"的窗口标志：渲染级联只对窗口内的
+   * 站点发出网络候选，窗口在字节落地（putBytes）或解析定案（giveUp / 定时）
+   * 后关闭。渲染永远只读本地；chrome-extension:（_favicon/）与本地 data:
+   * 不算网络请求，任何渲染都可用。允许开窗的时机见文件头部说明。 */
+  const resolving = {};            // host → 允许联网解析
+  function allSitesOrigins() { return ['http://*/*', 'https://*/*']; }
+  function hasPermissionsApi() {
+    return NT.isExtension && typeof chrome !== 'undefined' && !!chrome.permissions;
+  }
+  /* 尽力拿"最高权限"：全部 http(s) 站点。没有就当场弹申请（须在用户手势
+     里调用才会真正弹窗；初始化等非手势时机申请会静默失败）。 */
+  function requestAllSites(cb) {
+    if (!hasPermissionsApi()) { cb(false); return; }
+    chrome.permissions.contains({ origins: allSitesOrigins() }, function (ok) {
+      if (ok) { cb(true); return; }
+      try {
+        chrome.permissions.request({ origins: allSitesOrigins() }, function (g) {
+          const err = chrome.runtime.lastError && chrome.runtime.lastError.message;
+          cb(!!g && !err);
+        });
+      } catch (e) { cb(false); }
+    });
+  }
+  /* 本地可显示（零网络）的候选：本地数据、扩展内部 URL、无协议的扩展内相对路径。 */
+  function offlineSafe(src) {
+    return /^(data:|blob:|chrome-extension:)/i.test(src) ||
+      !/^[a-z][a-z0-9+.-]*:/i.test(src);
+  }
+  /* 解析一批站点：检查字节缓存，缺字节的站点开解析窗口并触发一次渲染，
+     让可见磁贴的级联去联网解析。gesture=true 时先尽力申请全站权限。 */
+  function resolvePass(gesture) {
+    const start = function () {
+      if (!NT.state || !NT.state.allItems) return;
+      const seen = {};
+      const hosts = [];
+      NT.state.allItems().forEach(function (entry) {
+        const url = entry.item && entry.item.url;
+        const o = origin(url);
+        const h = host(url);
+        if (!o || !h || !/^https?:$/.test(new URL(o).protocol) || seen[h]) return;
+        seen[h] = 1;
+        hosts.push(h);
+      });
+      let left = hosts.length, dirty = 0;
+      hosts.forEach(function (h) {
+        if (memBytes[bytesKey(h)]) { left--; return; }   // 本会话已有字节
+        if (!NT.blobs) { resolving[h] = 1; dirty++; left--; return; }
+        NT.blobs.get(bytesKey(h)).then(function (rec) {
+          if (!(rec && typeof rec.data === 'string' && /^data:/i.test(rec.data))) {
+            resolving[h] = 1;
+            dirty++;
+            if (cache[h] && !cache[h].src) { delete cache[h]; save(); }   // 清掉失败毒化，允许重试
+          }
+        }).catch(function () {}).then(function () {
+          if (--left === 0 && dirty && NT.grid && NT.grid.render) NT.grid.render();
+        });
+      });
+    };
+    if (gesture) requestAllSites(start);
+    else start();
+  }
+  /* 添加 / 编辑磁贴：开解析窗口 + 弹全站权限申请（用户手势上下文）。 */
+  function noteItem(item) {
+    const url = item && item.url;
+    const o = origin(url);
+    const h = host(url);
+    if (!o || !h || !/^https?:$/.test(new URL(o).protocol)) return;
+    resolving[h] = 1;
+    requestAllSites(function () {
+      if (NT.grid && NT.grid.render) NT.grid.render();
+    });
+  }
+
+  function byteCacheCount() {
+    if (!NT.blobs || !NT.blobs.keys) return Promise.resolve(0);
+    return NT.blobs.keys(BYTES_PREFIX).then(function (keys) { return keys.length; })
+      .catch(function () { return 0; });
+  }
+
   function blobToDataUrl(blob) {
     return new Promise(function (resolve, reject) {
       const fr = new FileReader();
@@ -262,6 +344,7 @@
 
   function putBytes(key, src, data, rank, w) {
     memBytes[key] = data;
+    if (key.indexOf(BYTES_PREFIX) === 0) delete resolving[key.slice(BYTES_PREFIX.length)];
     return NT.blobs.set(key, { src: src, data: data, rank: rank, w: w, ts: Date.now() });
   }
 
@@ -291,59 +374,21 @@
     });
   }
 
-  /* ---- 图标离线缓存：窄授权 -------------------------------------------------
-     字节缓存需要扩展能 fetch 图标本体；没有站点访问权限时跨域 fetch 被 CORS
-     拦截、缓存永远建不起来，每个磁贴每次渲染都得重新联网。这里把用户桌面上
-     出现过的 http(s) 站点整理成 origin 列表，一次弹窗只授权这些站点（不动
-     <all_urls>），授权后重渲染一遍即可把字节全部落盘。 */
-  function byteCacheOrigins() {
-    const seen = {};
-    const out = [];
-    (NT.state && NT.state.allItems ? NT.state.allItems() : []).forEach(function (entry) {
-      const o = origin(entry.item && entry.item.url);
-      if (!o || !/^https?:$/.test(new URL(o).protocol) || seen[o]) return;
-      seen[o] = 1;
-      out.push(o + '/*');
-    });
-    // 开了公共图标服务时，把服务域名一并纳入授权：否则服务解析的图标永远
-    // 抓不到字节，只能靠 _favicon/ 兜底。
-    if (config().iconService) ['https://api.iowen.cn/*', 'https://api.xinac.net/*',
-      'https://icons.duckduckgo.com/*'].forEach(function (o) {
-      if (!seen[o]) { seen[o] = 1; out.push(o); }
-    });
-    return out.slice(0, 100);   // Chrome 单次请求的 origins 数量上限远大于此
-  }
-
-  function byteCacheCount() {
-    if (!NT.blobs || !NT.blobs.keys) return Promise.resolve(0);
-    return NT.blobs.keys(BYTES_PREFIX).then(function (keys) { return keys.length; })
-      .catch(function () { return 0; });
-  }
-
-  function requestOfflineCache(done) {
-    const origins = byteCacheOrigins();
-    const fail = function (ok) { if (done) done(!!ok, origins.length); };
-    if (!NT.isExtension || typeof chrome === 'undefined' || !chrome.permissions) {
-      return fail(false);                       // 网页版没有权限体系
-    }
-    if (!origins.length) { fail(true); return; }
-    chrome.permissions.request({ origins: origins }, function (granted) {
-      if (granted) {
-        Object.keys(bytesTried).forEach(function (key) { delete bytesTried[key]; });
-        if (NT.grid && NT.grid.render) NT.grid.render();   // 立即重解析一轮，把字节落盘
-      }
-      fail(granted);
-    });
-  }
-
   /* Attach a cascading loader to an <img> inside an icon box. Each failure
      advances to the next candidate; a 0×0 image counts as a failure. */
   function apply(img, box, item) {
     const built = buildCandidates(item);
-    const list = built.list;                          // [{ src, rank }]
+    let list = built.list;                            // [{ src, rank }]
     const h = built.h;
     const base = built.base;
     const manualCount = item && item.icon ? 1 : 0;    // 用户手动设置的图标不参与清晰度筛选
+    // 渲染不联网门：只有解析窗口内的站点（或用户手动设置的图标）才允许发出
+    // 网络候选；窗口外的渲染只保留零网络候选（本地数据 / _favicon/ / 扩展内
+    // 相对路径），没有字节缓存就显示字母占位，绝不自动请求。
+    const gateClosed = NT.isExtension && manualCount === 0 && !resolving[h];
+    if (gateClosed) {
+      list = list.filter(function (cand) { return offlineSafe(cand.src); });
+    }
     let index = 0, settled = false, acceptedW = 0, restorePending = false;
     let bestSmall = null;   // 暂存最清晰的小图 { src, rank, w }，全部候选都不达标时退回它
     const failed = {};      // 本轮加载失败的候选 URL，高清升级探测时跳过
@@ -399,6 +444,9 @@
       clearTimeout(placeholder);
       img.classList.add('is-ready');
       box.classList.remove('is-letter');
+      // 字节落地时 putBytes 会关闭解析窗口；这里再加一个兜底定时，防止
+      // 字节抓取永久失败导致窗口一直开着、后续渲染反复联网。
+      if (h && resolving[h]) setTimeout(function () { delete resolving[h]; }, 10000);
       if (h && config().autoIcon !== false) remember(h, img.src, rank, w, done, item && item.url);
     }
     // 候选试完仍没有"够大"的：退回本轮最清晰的小图；一张都没加载出来才
@@ -417,7 +465,9 @@
       clearTimeout(placeholder);
       if (img.parentNode) img.remove();
       box.classList.add('is-letter');
-      if (h && config().autoIcon !== false) miss(h);
+      // 门关着的字母占位不是"站点没有图标"，不写 miss；解析窗口关闭。
+      if (!gateClosed && h && config().autoIcon !== false) miss(h);
+      delete resolving[h];
     }
     function next() {
       if (settled) return;
@@ -468,7 +518,7 @@
     // 定案就插队到当前候选之后；已定案但来源不够清晰（favicon.ico 32px、
     // Chrome 缓存小图等先到先得）就用隐藏 Image 探测声明的高清链接，
     // 成功且更大才原位替换，失败则保留现状。
-    if (h && base && manualCount === 0 &&
+    if (!gateClosed && h && base && manualCount === 0 &&
         !(item && item.textIcon) && NT.isExtension &&
         config().htmlIcon && config().autoIcon !== false) {
       htmlLinks(h, base, function (links) {
@@ -523,6 +573,7 @@
     Object.keys(htmlCache).forEach(function (key) { delete htmlCache[key]; });
     saveHtml();
     Object.keys(memBytes).forEach(function (key) { delete memBytes[key]; });
+    Object.keys(resolving).forEach(function (key) { delete resolving[key]; });
     if (NT.blobs && NT.blobs.keys) {
       [BYTES_PREFIX, 'man.'].forEach(function (prefix) {
         NT.blobs.keys(prefix).then(function (keys) {
@@ -532,9 +583,14 @@
     }
     Object.keys(bytesTried).forEach(function (key) { delete bytesTried[key]; });
   }
+  /* 手动刷新（设置页按钮 / 右键重新解析）：唯一的重建入口。手势上下文里
+     先弹全站权限申请，再清缓存、开解析窗口重解析一遍。 */
   function refreshAll() {
     clear();
-    if (NT.grid && NT.grid.render) NT.grid.render();
+    requestAllSites(function () {
+      resolvePass();
+      if (NT.grid && NT.grid.render) NT.grid.render();
+    });
     U.toast(NT.i18n.t('toastIconsCleared'));
   }
   function count() { return Object.keys(cache).length; }
@@ -542,7 +598,6 @@
   NT.icons = {
     candidates: candidates, apply: apply, forget: forget,
     clear: clear, refreshAll: refreshAll, count: count,
-    byteCacheOrigins: byteCacheOrigins, byteCacheCount: byteCacheCount,
-    requestOfflineCache: requestOfflineCache
+    byteCacheCount: byteCacheCount, resolvePass: resolvePass, noteItem: noteItem
   };
 })(window);
