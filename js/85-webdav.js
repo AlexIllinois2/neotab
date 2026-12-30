@@ -207,8 +207,18 @@
     return String(NT.util.hash(stableStringify(data)));
   }
 
+  /* 去重指纹只看"内容"。activeDeskId 是本机的导航状态：滚轮/Shift+滚轮、
+     右键切换桌面都会改它，但磁贴没有任何变化——算进指纹的话，用户每切几次
+     桌面就白传一个自动备份、占掉轮换名额。备份文件里仍然保留 activeDeskId，
+     只在比对时排除。 */
+  function contentOf(data) {
+    const rest = Object.assign({}, data);
+    delete rest.activeDeskId;
+    return rest;
+  }
+
   function currentFingerprint() {
-    return fingerprintOf(collectData());
+    return fingerprintOf(contentOf(collectData()));
   }
 
   function sameAsLastPush(cfg, fp) {
@@ -261,7 +271,7 @@
     }
 
     const data = collectData();
-    const fp = fingerprintOf(data);
+    const fp = fingerprintOf(contentOf(data));
     // 自动备份内容与最近一次已上传的一致 → 没有实际变化，不建新文件。
     if (isAuto && sameAsLastPush(cfg, fp)) {
       delete cfg.dirty;

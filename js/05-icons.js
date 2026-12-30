@@ -232,9 +232,10 @@
 
   function cacheBytes(h, src, rank, w) {
     if (!NT.isExtension || !h || !src || !NT.blobs) return;
-    // 与 htmlLinks 同一门槛：仅当用户开启「页面声明图标」(即已授予站点访问
-    // 权限) 时 fetch 才不会跨域报错；否则维持"只缓存 URL"的行为。
-    if (!config().htmlIcon || config().autoIcon === false) return;
+    // 不再要求 htmlIcon：跨域 fetch 失败会静默跳过、维持"只缓存 URL"的行为，
+    // 而一旦具备站点访问权限（无论是否开启页面声明图标）就把字节存进本地，
+    // 之后的渲染零请求。bytesTried 保证每会话每来源只尝试一次。
+    if (config().autoIcon === false) return;
     if (/^(data:|blob:)/i.test(src)) return;   // 本地数据无需缓存
     if (typeof fetch !== 'function' || typeof FileReader !== 'function') return;
     const tried = h + '\x1f' + src;
@@ -268,26 +269,36 @@
     let index = 0, settled = false, acceptedW = 0, restorePending = false;
     let bestSmall = null;   // 暂存最清晰的小图 { src, rank, w }，全部候选都不达标时退回它
     const failed = {};      // 本轮加载失败的候选 URL，高清升级探测时跳过
-    // 本地字节缓存命中：把 data URL 插到当前候选之后（done 标记，加载成功
-    // 即定案），整个解析过程对站点零请求；在飞的第一个候选恰好就是已存的
-    // 那张图时直接换成本地数据，省掉这一次请求。
-    if (h && NT.blobs) {
-      NT.blobs.get(bytesKey(h)).then(function (rec) {
-        if (!rec || settled || restorePending) return;
-        if (typeof rec.data !== 'string' || !/^data:/i.test(rec.data)) return;
-        const cur = list[index];
-        if (index === 0 && cur && cur.src === rec.src) { img.src = rec.data; return; }
-        list.splice(Math.min(index + 1, list.length), 0, {
-          src: rec.data, rank: Number(rec.rank) || 1,
-          w: Number(rec.w) || 0, done: true, local: true
-        });
-      }).catch(function () {});
+    // 本地字节缓存（IndexedDB）优先：先等一次异步读取再开始加载，命中时把
+    // data URL 放到候选队首（done 标记，加载成功即定案），整个解析过程对
+    // 站点零请求——这是"加载过的图标不再重复请求"的关键。此前先同步发起了
+    // 网络候选、再异步查缓存，请求已经发出，缓存命中也救不回来。读取最长
+    // 等 500ms，万一 IndexedDB 卡住也不挡正常解析。
+    let begun = false, placeholder = 0;
+    function begin() {
+      if (begun) return;
+      begun = true;
+      // A slow or unreachable host must never leave a blank square: show the
+      // letter as a placeholder, then swap in the image if it arrives later.
+      placeholder = setTimeout(function () {
+        if (!settled) box.classList.add('is-letter');
+      }, 4000);
+      if (!list.length) fallback();
+      else next();
     }
-    // A slow or unreachable host must never leave a blank square: show the
-    // letter as a placeholder, then swap in the image if it arrives later.
-    const placeholder = setTimeout(function () {
-      if (!settled) box.classList.add('is-letter');
-    }, 4000);
+    if (h && NT.blobs && manualCount === 0) {
+      setTimeout(begin, 500);
+      NT.blobs.get(bytesKey(h)).then(function (rec) {
+        if (!begun && rec && typeof rec.data === 'string' && /^data:/i.test(rec.data) &&
+            !(list[0] && list[0].local)) {
+          list.unshift({
+            src: rec.data, rank: Number(rec.rank) || 1,
+            w: Number(rec.w) || 0, done: true, local: true
+          });
+        }
+        begin();
+      }).catch(function () { begin(); });
+    } else begin();
 
     function accept(rank, w, done) {
       settled = true;
@@ -400,8 +411,8 @@
         })(0);
       });
     }
-    if (!list.length) fallback();
-    else next();
+    // 首个候选的加载由 begin() 统一门控（等待本地字节缓存读取），不再在此
+    // 同步发起网络请求。
   }
 
   function forget(url) {

@@ -690,7 +690,7 @@ async def run(args: argparse.Namespace) -> int:
                     .forEach((i) => { i.value = i.dataset.shotValue; delete i.dataset.shotValue; });
                 })()""")
 
-            # 任何变更 3 秒防抖自动上传；预置 12 份 auto 备份验证只保留 10 份
+            # 内容真的变了才自动上传；预置 12 份 auto 备份验证只保留 10 份
             await c.evaluate("""(() => {
               const D = window.__dav, base = 'dav/neotab-backup/';
               for (let i = 0; i < 12; i++) {
@@ -698,7 +698,8 @@ async def run(args: argparse.Namespace) -> int:
                 D.files[k] = '{}'; D.mtime[k] = Date.now() - (30 - i) * 60000;
               }
               D.calls.length = 0;
-              NT.state.changed({grid:true});
+              NT.state.data.notes = 'auto-' + Date.now();
+              NT.state.changed({});
               return true;
             })()""")
             await asyncio.sleep(3.8)
@@ -716,11 +717,32 @@ async def run(args: argparse.Namespace) -> int:
                 kind: payload && payload._kind
               };
             })()""")
-            check("任何变更 3 秒防抖自动上传",
+            check("内容变更 3 秒防抖自动上传",
                   auto["kind"] == "auto" and any("neotab-auto-" in p for p in auto["puts"]))
             check("自动备份轮换保留 10 份、手动备份不清理",
                   auto["autos"] == 10 and auto["deletes"] == 3 and auto["manual"] == 1,
                   f'{auto["autos"]} 份 / 删除 {auto["deletes"]} 份')
+
+            # 内容没变（纯 state:change / 切桌面）不得再建自动备份，白占轮换名额
+            await c.evaluate("""(() => {
+              const D = window.__dav;
+              D.calls.length = 0;
+              NT.state.changed({grid:true});
+              NT.state.setActiveDesk(NT.state.data.desks[NT.state.data.desks.length - 1].id);
+              NT.state.setActiveDesk(NT.state.data.desks[0].id);
+              return true;
+            })()""")
+            await asyncio.sleep(3.8)
+            noop = await c.evaluate("""(() => {
+              const D = window.__dav, base = 'dav/neotab-backup/';
+              return {
+                puts: D.calls.filter(x => x.m === 'PUT').map(x => x.p),
+                autos: Object.keys(D.files).filter(n => n.indexOf(base + 'neotab-auto-') === 0).length
+              };
+            })()""")
+            check("内容未变的变更/切桌面不产生自动备份",
+                  not noop["puts"] and noop["autos"] == 10,
+                  f'PUT {len(noop["puts"])} 次 / {noop["autos"]} 份')
 
             # 启动拉取：云端有更新的 neotab 格式备份 -> 应用到本地
             await c.evaluate("""(() => {
