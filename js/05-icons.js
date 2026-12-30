@@ -207,6 +207,9 @@
   }
   function miss(h) {
     if (!h) return;
+    // 离线时的级联失败是"没网"，不是"站点没有图标"——写进去会毒化缓存
+    // 半小时，恢复联网后明明正常的站点也解析不出来。
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     // Several tiles can share a host and resolve concurrently; a late miss
     // must not erase an icon that another tile already verified.
     if (cache[h] && cache[h].src) return;
@@ -359,8 +362,11 @@
     // 本地字节缓存（内存层 → IndexedDB）优先于一切网络候选：
     //   内存命中是同步的——文件夹重开、重排时零等待零请求，离线也立刻有图；
     //   IndexedDB 命中若晚于首轮加载开始，只要还没定案就中断网络候选、直接
-    //   换成本地 data URL（浏览器会放弃未完成的请求）——这是"加载过的图标
-    //   不再重复请求"的关键。IndexedDB 读取最长等 500ms，卡住也不挡解析。
+    //   换成本地 data URL（浏览器会放弃未完成的请求）。
+    //   在线给读取 500ms 上限，不挡正常解析；离线则反过来了——网络候选必然
+    //   瞬间全灭并把字母定案，和 IDB 读取赛跑必输。此时不启动级联、安心等
+    //   IndexedDB（它不依赖网络不会挂），4s 兜底 begin 防 IndexedDB 异常。
+    const OFFLINE = typeof navigator !== 'undefined' && navigator.onLine === false;
     const bkey = manualCount > 0 ? manKey(item.icon) : (h ? bytesKey(h) : '');
     if (bkey && NT.blobs) {
       const mem = memBytes[bkey];
@@ -368,7 +374,8 @@
         list.unshift({ src: mem, rank: 1, w: 0, done: true, local: true, key: bkey });
         begin();
       } else {
-        setTimeout(begin, 500);
+        if (!OFFLINE) setTimeout(begin, 500);   // 在线：限时等待，缓存慢也不挡网络候选
+        else setTimeout(begin, 4000);           // 离线：仅作 IndexedDB 异常的兜底
         NT.blobs.get(bkey).then(function (rec) {
           const ok = rec && typeof rec.data === 'string' && /^data:/i.test(rec.data) &&
             (manualCount === 0 || rec.src === item.icon);
@@ -378,6 +385,7 @@
               w: Number(rec.w) || 0, done: true, local: true, key: bkey
             });
             index = 0;
+            memBytes[bkey] = rec.data;   // 回灌内存层：本次之后全部同步命中
             if (begun && img.src !== rec.data) img.src = rec.data;   // 中断网络候选
           }
           begin();
