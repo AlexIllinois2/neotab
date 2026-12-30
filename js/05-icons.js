@@ -300,7 +300,7 @@
     if (!hasPermissionsApi() || !dirty) return;
     chrome.permissions.contains({ origins: allSitesOrigins() }, function (ok) {
       if (ok) return;
-      let tries = 0;
+      let tries = 0, toastShown = false;
       const arm = function () {
         document.removeEventListener('click', arm, true);
         tries += 1;
@@ -315,7 +315,7 @@
             document.addEventListener('click', arm, true);
             return;
           }
-          U.toast(NT.i18n.t('toastPermDenied'));
+          if (!toastShown) { toastShown = true; U.toast(NT.i18n.t('toastPermDenied')); }
         });
       };
       document.addEventListener('click', arm, true);
