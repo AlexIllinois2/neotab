@@ -3,7 +3,8 @@
    track. Swipes follow the finger in real time on three input paths:
    touch, mouse drag and trackpad horizontal wheel. Releasing commits a page
    when the displacement passes 22% of the viewport or the gesture is a flick.
-   The bottom dots, arrow keys and click-on-dot jump directly. */
+   The bottom dots, arrow keys and click-on-dot jump directly. Shift + mouse
+   wheel switches one desk per notch. */
 (function (global) {
   'use strict';
   const NT = global.NT;
@@ -13,6 +14,8 @@
   let wheelTimer = 0;
   let wheelDx = 0;
   let wheelLastT = 0;
+  let shiftAcc = 0;
+  let shiftTimer = 0;
   let gesture = null;
 
   const SKIP = '.dots,.settings,.layer,.context-menu,.notes-panel,input,textarea,select,[contenteditable],button';
@@ -163,13 +166,30 @@
     gesture = null;
     api.slideClaimed = false;
     clearTimeout(wheelTimer);
+    clearTimeout(shiftTimer);
+    shiftAcc = 0;
     wheelDx = 0;
     if (track) track.classList.remove('is-dragging');
   }
 
-  /* ---- gesture: trackpad horizontal wheel ---------------------------------- */
+  /* ---- gesture: trackpad horizontal wheel / shift + mouse wheel ------------ */
   function onWheel(e) {
     if (overlaysOpen() || pendingDone || gesture) return;
+    // Shift + wheel: one desk per notch (accumulated for high-resolution wheels).
+    if (e.shiftKey) {
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(d) < 1) return;
+      if (e.cancelable) e.preventDefault();
+      shiftAcc += d;
+      clearTimeout(shiftTimer);
+      shiftTimer = setTimeout(function () { shiftAcc = 0; }, 200);
+      if (Math.abs(shiftAcc) >= 40) {   // one notch of a standard mouse wheel
+        const dir = shiftAcc > 0 ? 1 : -1;
+        shiftAcc = 0;
+        step(dir);
+      }
+      return;
+    }
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 1) {
       if (wheelDx) { wheelDx = 0; track.classList.remove('is-dragging'); track.style.transform = baseTransform(); }
       return;
