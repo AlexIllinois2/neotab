@@ -255,7 +255,48 @@
           });
         });
       });
-    }).catch(function () { /* 未授权 / 网络失败：维持 URL 缓存行为 */ });
+    }).catch(function (e) {
+      console.warn('[icons] 图标字节缓存失败（多为站点未授权站点访问）', h, e && e.message || e);
+    });
+  }
+
+  /* ---- 图标离线缓存：窄授权 -------------------------------------------------
+     字节缓存需要扩展能 fetch 图标本体；没有站点访问权限时跨域 fetch 被 CORS
+     拦截、缓存永远建不起来，每个磁贴每次渲染都得重新联网。这里把用户桌面上
+     出现过的 http(s) 站点整理成 origin 列表，一次弹窗只授权这些站点（不动
+     <all_urls>），授权后重渲染一遍即可把字节全部落盘。 */
+  function byteCacheOrigins() {
+    const seen = {};
+    const out = [];
+    (NT.state && NT.state.allItems ? NT.state.allItems() : []).forEach(function (entry) {
+      const o = origin(entry.item && entry.item.url);
+      if (!o || !/^https?:$/.test(new URL(o).protocol) || seen[o]) return;
+      seen[o] = 1;
+      out.push(o + '/*');
+    });
+    return out.slice(0, 100);   // Chrome 单次请求的 origins 数量上限远大于此
+  }
+
+  function byteCacheCount() {
+    if (!NT.blobs || !NT.blobs.keys) return Promise.resolve(0);
+    return NT.blobs.keys(BYTES_PREFIX).then(function (keys) { return keys.length; })
+      .catch(function () { return 0; });
+  }
+
+  function requestOfflineCache(done) {
+    const origins = byteCacheOrigins();
+    const fail = function (ok) { if (done) done(!!ok, origins.length); };
+    if (!NT.isExtension || typeof chrome === 'undefined' || !chrome.permissions) {
+      return fail(false);                       // 网页版没有权限体系
+    }
+    if (!origins.length) { fail(true); return; }
+    chrome.permissions.request({ origins: origins }, function (granted) {
+      if (granted) {
+        Object.keys(bytesTried).forEach(function (key) { delete bytesTried[key]; });
+        if (NT.grid && NT.grid.render) NT.grid.render();   // 立即重解析一轮，把字节落盘
+      }
+      fail(granted);
+    });
   }
 
   /* Attach a cascading loader to an <img> inside an icon box. Each failure
@@ -443,6 +484,8 @@
 
   NT.icons = {
     candidates: candidates, apply: apply, forget: forget,
-    clear: clear, refreshAll: refreshAll, count: count
+    clear: clear, refreshAll: refreshAll, count: count,
+    byteCacheOrigins: byteCacheOrigins, byteCacheCount: byteCacheCount,
+    requestOfflineCache: requestOfflineCache
   };
 })(window);

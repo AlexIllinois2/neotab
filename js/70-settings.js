@@ -112,6 +112,13 @@
     Object.keys(SWITCHES).forEach(function (id) { U.$('#' + id).checked = !!cfg[SWITCHES[id]]; });
     U.$('#optHtmlIcon').checked = !!cfg.htmlIcon;
     U.$('#optHtmlIcon').closest('.switch-row').hidden = !NT.isExtension;   // 网页版没有 chrome.permissions
+    // 图标离线缓存状态：仅扩展版有 IndexedDB 字节缓存与权限体系。
+    U.$('#btnGrantIcons').hidden = !NT.isExtension;
+    if (NT.isExtension && NT.icons.byteCacheCount) {
+      NT.icons.byteCacheCount().then(function (n) {
+        U.$('#iconCacheStatus').textContent = NT.i18n.t('iconCacheStatus', [n]);
+      });
+    } else U.$('#iconCacheStatus').textContent = '';
     U.$('#optEngine').value = NT.ENGINES[cfg.engine] ? cfg.engine : 'bing';
     U.$('#optLang').value = cfg.lang || '';
     U.$$('#colsChips .chip').forEach(function (chip) {
@@ -166,6 +173,16 @@
       });
     });
     U.$('#btnRefreshIcons').addEventListener('click', function () { NT.icons.refreshAll(); });
+    // 图标离线缓存：一次弹窗授权桌面上出现过的站点，授权后图标本体落盘、
+    // 之后渲染零请求。request 必须由用户手势同步触发，所以这里不做任何 await。
+    U.$('#btnGrantIcons').addEventListener('click', function () {
+      NT.icons.requestOfflineCache(function (granted, sites) {
+        U.toast(granted
+          ? NT.i18n.t('toastIconCacheGranted', [sites])
+          : NT.i18n.t('toastIconCacheDenied'));
+        syncAll();
+      });
+    });
     // 高清解析需要站点访问权限（可选授权）：request 必须由用户手势直接触发，
     // 所以单独绑定而不是走上面的 SWITCHES 通用循环。
     U.$('#optHtmlIcon').addEventListener('change', function (e) {

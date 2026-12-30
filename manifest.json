@@ -17,7 +17,8 @@
   "permissions": [
     "storage",
     "bookmarks",
-    "unlimitedStorage"
+    "unlimitedStorage",
+    "favicon"
   ],
   "optional_host_permissions": [
     "http://*/*",

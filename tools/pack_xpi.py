@@ -60,7 +60,7 @@ def collect() -> list[Path]:
     return files
 
 
-def verify_manifest(manifest: dict, names: set[str]) -> None:
+def verify_manifest(manifest: dict, names: set[str], firefox: bool) -> None:
     """校验 manifest 引用的静态资源齐全，且满足 AMO 的必填字段。"""
     refs: list[str] = []
     for icon in manifest.get("icons", {}).values():
@@ -83,14 +83,21 @@ def verify_manifest(manifest: dict, names: set[str]) -> None:
     dcp = gecko.get("data_collection_permissions", {})
     if not isinstance(dcp.get("required"), list) or not dcp["required"]:
         raise SystemExit("manifest 缺少 gecko.data_collection_permissions.required")
-    if "favicon" in manifest.get("permissions", []):
-        raise SystemExit("manifest 不应包含 Chromium 专有的 favicon 权限")
+    if firefox and "favicon" in manifest.get("permissions", []):
+        raise SystemExit("Firefox manifest 不应包含 Chromium 专有的 favicon 权限")
 
 
-def pack(output: Path) -> None:
+def pack(output: Path, firefox: bool = False) -> None:
     files = collect()
     manifest_bytes = (ROOT / "manifest.json").read_bytes()
     manifest = json.loads(manifest_bytes)
+    if firefox and "favicon" in manifest.get("permissions", []):
+        # Chromium 专有权限（_favicon/ 端点）Firefox 不支持，加载时校验会失败。
+        # Firefox 产物在打包时剥离，Chrome 产物原样保留。
+        manifest["permissions"] = [
+            p for p in manifest["permissions"] if p != "favicon"
+        ]
+        manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     version = manifest.get("version", "0.0.0")
     if not output.name.endswith(".xpi"):
         raise SystemExit("输出文件名必须以 .xpi 结尾")
@@ -117,7 +124,7 @@ def pack(output: Path) -> None:
         if bad:
             raise SystemExit(f"压缩包损坏: {bad}")
         packed = set(zf.namelist())
-        verify_manifest(json.loads(zf.read("manifest.json")), packed)
+        verify_manifest(json.loads(zf.read("manifest.json")), packed, firefox)
         if "manifest.json" not in packed or any(
             n.startswith("/") or ".." in Path(n).parts for n in packed
         ):
@@ -140,7 +147,7 @@ def main() -> int:
     out = Path(args.output) if args.output else ROOT / f"neotab-{load_manifest()['version']}{suffix}.xpi"
     if not out.is_absolute():
         out = ROOT / out
-    pack(out)
+    pack(out, firefox=args.firefox)
     return 0
 
 

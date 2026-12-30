@@ -14,6 +14,28 @@
   "btnRefreshIcons": {
     "message": "清除缓存并重新解析"
   },
+  "btnGrantIcons": {
+    "message": "授权并缓存图标"
+  },
+  "iconCacheStatus": {
+    "message": "已把 $a$ 个站点的图标图片存进本地；未授权的站点每次打开桌面 / 文件夹都要重新联网加载。",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastIconCacheGranted": {
+    "message": "已授权 $a$ 个站点：正在把图标缓存到本地，之后打开不再联网加载",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastIconCacheDenied": {
+    "message": "未授权：图标将继续联网加载"
+  },
   "btnResetAll": {
     "message": "重置全部数据"
   },

@@ -14,6 +14,28 @@
   "btnRefreshIcons": {
     "message": "Clear cache and re-resolve"
   },
+  "btnGrantIcons": {
+    "message": "Grant & cache icons"
+  },
+  "iconCacheStatus": {
+    "message": "Icon images from $a$ site(s) are stored locally; ungranted sites are fetched from the network on every open.",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastIconCacheGranted": {
+    "message": "Granted for $a$ site(s): icons are being cached locally, future opens need no network",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastIconCacheDenied": {
+    "message": "Not granted: icons will keep loading from the network"
+  },
   "btnResetAll": {
     "message": "Reset all data"
   },
