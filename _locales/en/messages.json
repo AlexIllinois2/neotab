@@ -18,7 +18,7 @@
     "message": "Grant & cache icons"
   },
   "iconCacheStatus": {
-    "message": "Icon images from $a$ site(s) are stored locally; ungranted sites are fetched from the network on every open.",
+    "message": "Icons for $a$ site(s) are stored locally; tiles no longer re-request them. Grant site access to keep the original high-res files.",
     "placeholders": {
       "a": {
         "content": "$1"

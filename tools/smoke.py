@@ -199,8 +199,8 @@ async def run(args: argparse.Namespace) -> int:
             print("列数设置")
             await c.evaluate("document.querySelector('#colsChips .chip[data-cols=\"8\"]').click()")
             cols = await c.evaluate("""(() => ({
-              saved:NT.state.data.config.cols,
-              rendered:getComputedStyle(document.querySelector('#grid')).getPropertyValue('--cols').trim()
+              saved: NT.state.currentCols(NT.state.data.config),
+              rendered:getComputedStyle(document.querySelector('#deskTrack .grid')).getPropertyValue('--cols').trim()
             }))()""")
             check("列数设置即时生效", cols["saved"] == 8 and cols["rendered"] == "8")
 
@@ -353,7 +353,7 @@ async def run(args: argparse.Namespace) -> int:
             check("手动图标地址优先", ic["manual"][0] == "/icons/icon-16.png")
             check("解析成功后显示图片并写入缓存",
                   ic["outcome"] == "load" and not ic["letterAfter"] and ic["natural"] > 0
-                  and ic["cachedFirst"] == "/icons/icon-16.png",
+                  and str(ic["cachedFirst"]).endswith("/icons/icon-16.png"),
                   f'{ic["outcome"]} / {ic["natural"]}px / 缓存 {ic["cachedFirst"]}')
             check("全部失败回退文字图标并短期记住失败",
                   ic["missLetter"] and len(ic["afterMiss"]) == 0)

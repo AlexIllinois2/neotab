@@ -14,11 +14,15 @@
  * Only hosts the user added are ever contacted. Nothing is uploaded, no
  * analytics, no fixed third-party endpoint unless step 6 is explicitly
  * enabled. Unresolvable tiles fall back to their generated letter icon.
- * The URL caches store addresses, never image bytes, so no canvas/CORS
- * workarounds there. On top of that, once an icon is settled its image
- * body is fetched once and stored as a data URL in IndexedDB
- * (`icon.<host>`); later renders serve the tile straight from that local
- * copy — zero network requests — until the user clears the icon cache.
+ *
+ * Once an icon settles, its image bytes live in three layers:
+ *   1. in-memory map — same page session: folder reopen / re-layout serves
+ *      synchronously, zero requests, works offline,
+ *   2. IndexedDB (`icon.<host>`) — survives reloads, offline included,
+ *   3. population: fetch the settled URL (needs site access); when blocked
+ *      (ungranted / CORS) fall back to Chrome's `_favicon/` endpoint —
+ *      same-origin, zero network, no extra permissions — so every install
+ *      gets an offline picture, not just granted ones.
  */
 (function (global) {
   'use strict';
@@ -185,7 +189,7 @@
     });
   }
 
-  function remember(h, src, rank, w, done) {
+  function remember(h, src, rank, w, done, pageUrl) {
     if (!h || !src || /^data:/i.test(src)) return;      // uploaded icons live on the item
     rank = Number(rank) || 0;
     w = Number(w) || 0;                                 // 确认到的真实分辨率（未知记 0）
@@ -199,7 +203,7 @@
     }
     cache[h] = { src: src, ts: Date.now(), rank: rank, w: w, done: !!done };
     save();
-    cacheBytes(h, src, rank, w);
+    cacheBytes(h, src, rank, w, pageUrl);
   }
   function miss(h) {
     if (!h) return;
@@ -211,15 +215,25 @@
   }
   const upgraded = {};   // 本会话已做过高清升级探测的站点，避免每次渲染重复探测
 
-  /* ---- 图标字节缓存（IndexedDB，键：icon.<host>）----
-   * 解析定案后把图片本体抓回来存成 data URL；之后的渲染直接用本地数据，
-   * 不再向站点重复请求。抓取依赖扩展被授予站点访问权限（可选），未授权
-   * 或跨域失败时静默跳过，退回原有的"只缓存 URL"行为。 */
+  /* ---- 图标字节缓存（三层）----
+   * ① memBytes：会话内内存层，key → data URL。文件夹重开 / 重排时同步命中，
+   *    零等待零请求，关掉网络也立刻有图——这是"刚显示过的图标不再消失"的关键。
+   * ② IndexedDB（icon.<host>）：跨刷新持久层。手动图标存 man.<hash>，避免与
+   *    同站点的自动解析记录互踩。
+   * ③ 抓取：优先 fetch 定案的 URL（需要站点访问权限）；失败（未授权 / CORS /
+   *    离线）退回 Chrome 自带 `_favicon/` 端点——同源、零网络、无需任何额外
+   *    权限，保证离线至少有图可用。bytesTried 保证每会话每来源只尝试一次。 */
   const BYTES_PREFIX = 'icon.';
   const BYTES_MAX = 512 * 1024;   // 超过 512KB 的"图标"基本不是图标，不缓存
-  const bytesTried = {};          // "host\x1fsrc" → 本会话已尝试抓取，避免重复请求
+  const bytesTried = {};          // "key\x1fsrc" → 本会话已尝试抓取
+  const memBytes = {};            // key → data URL（会话内）
 
   function bytesKey(h) { return BYTES_PREFIX + h; }
+  function manKey(src) {          // djb2：手动图标按内容寻址
+    let x = 5381;
+    for (let i = 0; i < src.length; i++) x = ((x << 5) + x + src.charCodeAt(i)) >>> 0;
+    return 'man.' + x.toString(36);
+  }
 
   function blobToDataUrl(blob) {
     return new Promise(function (resolve, reject) {
@@ -230,33 +244,47 @@
     });
   }
 
-  function cacheBytes(h, src, rank, w) {
+  function fetchAsDataUrl(url) {
+    return fetch(url, { credentials: 'omit' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.blob();
+    }).then(function (blob) {
+      if (!blob || !blob.size || blob.size > BYTES_MAX) throw new Error('bad blob');
+      return blobToDataUrl(blob);
+    }).then(function (data) {
+      if (!/^data:/i.test(data)) throw new Error('bad data');
+      return data;
+    });
+  }
+
+  function putBytes(key, src, data, rank, w) {
+    memBytes[key] = data;
+    return NT.blobs.set(key, { src: src, data: data, rank: rank, w: w, ts: Date.now() });
+  }
+
+  function cacheBytes(h, src, rank, w, pageUrl) {
     if (!NT.isExtension || !h || !src || !NT.blobs) return;
-    // 不再要求 htmlIcon：跨域 fetch 失败会静默跳过、维持"只缓存 URL"的行为，
-    // 而一旦具备站点访问权限（无论是否开启页面声明图标）就把字节存进本地，
-    // 之后的渲染零请求。bytesTried 保证每会话每来源只尝试一次。
+    // 不要求 htmlIcon：跨域 fetch 失败会退回 _favicon/ 兜底，尽量把字节落盘。
     if (config().autoIcon === false) return;
     if (/^(data:|blob:)/i.test(src)) return;   // 本地数据无需缓存
     if (typeof fetch !== 'function' || typeof FileReader !== 'function') return;
-    const tried = h + '\x1f' + src;
+    const key = Number(rank) === 0 ? manKey(src) : bytesKey(h);
+    const tried = key + '\x1f' + src;
     if (bytesTried[tried]) return;
     bytesTried[tried] = 1;
-    NT.blobs.get(bytesKey(h)).then(function (rec) {
+    NT.blobs.get(key).then(function (rec) {
       if (rec && rec.src === src) return;      // 同一张图已在本地
-      return fetch(src, { credentials: 'omit' }).then(function (res) {
-        if (!res.ok) return null;
-        return res.blob();
-      }).then(function (blob) {
-        if (!blob || !blob.size || blob.size > BYTES_MAX) return;
-        return blobToDataUrl(blob).then(function (data) {
-          if (!/^data:/i.test(data)) return;
-          return NT.blobs.set(bytesKey(h), {
-            src: src, data: data, rank: Number(rank) || 1, w: Number(w) || 0, ts: Date.now()
-          });
-        });
+      return fetchAsDataUrl(src).catch(function () {
+        // 站点 / 图标服务未授权或网络失败：退回 Chrome 自带 favicon 缓存
+        //（_favicon/ 端点零网络零权限），离线也能至少显示一个可用图标。
+        const fb = pageUrl ? chromeFavicon(pageUrl, 64) : '';
+        if (!fb) throw new Error('no fallback');
+        return fetchAsDataUrl(fb);
       });
+    }).then(function (data) {
+      if (data) return putBytes(key, src, data, Number(rank) || 1, Number(w) || 0);
     }).catch(function (e) {
-      console.warn('[icons] 图标字节缓存失败（多为站点未授权站点访问）', h, e && e.message || e);
+      console.warn('[icons] 图标字节缓存失败', h, e && e.message || e);
     });
   }
 
@@ -273,6 +301,12 @@
       if (!o || !/^https?:$/.test(new URL(o).protocol) || seen[o]) return;
       seen[o] = 1;
       out.push(o + '/*');
+    });
+    // 开了公共图标服务时，把服务域名一并纳入授权：否则服务解析的图标永远
+    // 抓不到字节，只能靠 _favicon/ 兜底。
+    if (config().iconService) ['https://api.iowen.cn/*', 'https://api.xinac.net/*',
+      'https://icons.duckduckgo.com/*'].forEach(function (o) {
+      if (!seen[o]) { seen[o] = 1; out.push(o); }
     });
     return out.slice(0, 100);   // Chrome 单次请求的 origins 数量上限远大于此
   }
@@ -310,11 +344,6 @@
     let index = 0, settled = false, acceptedW = 0, restorePending = false;
     let bestSmall = null;   // 暂存最清晰的小图 { src, rank, w }，全部候选都不达标时退回它
     const failed = {};      // 本轮加载失败的候选 URL，高清升级探测时跳过
-    // 本地字节缓存（IndexedDB）优先：先等一次异步读取再开始加载，命中时把
-    // data URL 放到候选队首（done 标记，加载成功即定案），整个解析过程对
-    // 站点零请求——这是"加载过的图标不再重复请求"的关键。此前先同步发起了
-    // 网络候选、再异步查缓存，请求已经发出，缓存命中也救不回来。读取最长
-    // 等 500ms，万一 IndexedDB 卡住也不挡正常解析。
     let begun = false, placeholder = 0;
     function begin() {
       if (begun) return;
@@ -327,18 +356,33 @@
       if (!list.length) fallback();
       else next();
     }
-    if (h && NT.blobs && manualCount === 0) {
-      setTimeout(begin, 500);
-      NT.blobs.get(bytesKey(h)).then(function (rec) {
-        if (!begun && rec && typeof rec.data === 'string' && /^data:/i.test(rec.data) &&
-            !(list[0] && list[0].local)) {
-          list.unshift({
-            src: rec.data, rank: Number(rec.rank) || 1,
-            w: Number(rec.w) || 0, done: true, local: true
-          });
-        }
+    // 本地字节缓存（内存层 → IndexedDB）优先于一切网络候选：
+    //   内存命中是同步的——文件夹重开、重排时零等待零请求，离线也立刻有图；
+    //   IndexedDB 命中若晚于首轮加载开始，只要还没定案就中断网络候选、直接
+    //   换成本地 data URL（浏览器会放弃未完成的请求）——这是"加载过的图标
+    //   不再重复请求"的关键。IndexedDB 读取最长等 500ms，卡住也不挡解析。
+    const bkey = manualCount > 0 ? manKey(item.icon) : (h ? bytesKey(h) : '');
+    if (bkey && NT.blobs) {
+      const mem = memBytes[bkey];
+      if (mem) {
+        list.unshift({ src: mem, rank: 1, w: 0, done: true, local: true, key: bkey });
         begin();
-      }).catch(function () { begin(); });
+      } else {
+        setTimeout(begin, 500);
+        NT.blobs.get(bkey).then(function (rec) {
+          const ok = rec && typeof rec.data === 'string' && /^data:/i.test(rec.data) &&
+            (manualCount === 0 || rec.src === item.icon);
+          if (!settled && ok && (!begun || index === 0)) {
+            list.unshift({
+              src: rec.data, rank: Number(rec.rank) || 1,
+              w: Number(rec.w) || 0, done: true, local: true, key: bkey
+            });
+            index = 0;
+            if (begun && img.src !== rec.data) img.src = rec.data;   // 中断网络候选
+          }
+          begin();
+        }).catch(function () { begin(); });
+      }
     } else begin();
 
     function accept(rank, w, done) {
@@ -347,7 +391,7 @@
       clearTimeout(placeholder);
       img.classList.add('is-ready');
       box.classList.remove('is-letter');
-      if (h && config().autoIcon !== false) remember(h, img.src, rank, w, done);
+      if (h && config().autoIcon !== false) remember(h, img.src, rank, w, done, item && item.url);
     }
     // 候选试完仍没有"够大"的：退回本轮最清晰的小图；一张都没加载出来才
     // 用字母兜底。
@@ -375,8 +419,9 @@
     img.addEventListener('error', function () {
       failed[img.src] = 1;
       const cur = list[index];
-      if (cur && cur.local && h && NT.blobs) {
-        NT.blobs.remove(bytesKey(h)).catch(function () {});   // 本地副本损坏：清掉，退回网络解析
+      if (cur && cur.local && cur.key && NT.blobs) {
+        delete memBytes[cur.key];
+        NT.blobs.remove(cur.key).catch(function () {});   // 本地副本损坏：清掉，退回网络解析
       }
       if (restorePending) { restorePending = false; giveUp(); return; }
       index += 1; next();
@@ -444,7 +489,7 @@
               img.src = cand.src;
               img.classList.add('is-ready');
               box.classList.remove('is-letter');
-              remember(h, cand.src, cand.rank, w);
+              remember(h, cand.src, cand.rank, w, false, item && item.url);
             } else tryLink(i + 1);
           };
           probe.onerror = function () { tryLink(i + 1); };
@@ -460,6 +505,7 @@
     const h = host(url);
     if (h) {
       delete cache[h]; delete htmlCache[h]; save(); saveHtml();
+      delete memBytes[bytesKey(h)];
       if (NT.blobs) NT.blobs.remove(bytesKey(h)).catch(function () {});
     }
   }
@@ -468,10 +514,13 @@
     save();
     Object.keys(htmlCache).forEach(function (key) { delete htmlCache[key]; });
     saveHtml();
+    Object.keys(memBytes).forEach(function (key) { delete memBytes[key]; });
     if (NT.blobs && NT.blobs.keys) {
-      NT.blobs.keys(BYTES_PREFIX).then(function (keys) {
-        keys.forEach(function (key) { NT.blobs.remove(key); });
-      }).catch(function () {});
+      [BYTES_PREFIX, 'man.'].forEach(function (prefix) {
+        NT.blobs.keys(prefix).then(function (keys) {
+          keys.forEach(function (key) { NT.blobs.remove(key); });
+        }).catch(function () {});
+      });
     }
     Object.keys(bytesTried).forEach(function (key) { delete bytesTried[key]; });
   }
