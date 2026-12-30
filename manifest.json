@@ -23,10 +23,6 @@
     "http://*/*",
     "https://*/*"
   ],
-  "optional_host_permissions": [
-    "http://*/*",
-    "https://*/*"
-  ],
   "browser_specific_settings": {
     "gecko": {
       "id": "neotab@alexillinois2.github.io",

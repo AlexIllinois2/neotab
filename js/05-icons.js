@@ -4,8 +4,8 @@
  *   1. a URL / data URL the user set on the tile (including uploaded icons),
  *   2. a previously resolved URL from a small localStorage cache,
  *   3. icons the site declares in its page HTML (<link rel="icon"> — may point
- *      at SVG or 192px bitmaps; extension only, needs the optional
- *      "site access" permission granted from Settings → 通用),
+ *      at SVG or 192px bitmaps; extension only, host_permissions declared in
+ *      manifest so site access is granted on install),
  *   4. the site's own apple-touch-icon files (usually 180×180) and favicon.ico,
  *   5. Chrome's own `_favicon/` cache (Chromium 127+ only, runtime-probed;
  *      silently absent on Firefox / older kernels),
@@ -16,12 +16,10 @@
  * enabled. Unresolvable tiles fall back to their generated letter icon.
  *
  * WHEN the network may be touched — strictly gated by `resolving[host]`:
- *   1. adding / editing a tile (user gesture; also pops the all-sites
- *      permission request if not granted yet),
+ *   1. adding / editing a tile (user gesture),
  *   2. page initialization (init pass — retries hosts that have no cached
- *      bytes yet, no dialog),
- *   3. manual refresh in Settings / "re-resolve" in the tile menu
- *      (user gesture; requests the all-sites permission first).
+ *      bytes yet),
+ *   3. manual refresh in Settings / "re-resolve" in the tile menu (user gesture).
  * Every other render serves only local data: memory map → IndexedDB bytes →
  * `chrome-extension://_favicon/` (Chrome's own cache, zero network) → letter.
  * Nothing else in the code path is allowed to auto-request icons.
@@ -268,62 +266,20 @@
    * 后关闭。渲染永远只读本地；chrome-extension:（_favicon/）与本地 data:
    * 不算网络请求，任何渲染都可用。允许开窗的时机见文件头部说明。 */
   const resolving = {};            // host → 允许联网解析
-  function allSitesOrigins() { return ['http://*/*', 'https://*/*']; }
-  function hasPermissionsApi() {
-    return NT.isExtension && typeof chrome !== 'undefined' && !!chrome.permissions;
-  }
-  /* 尽力拿"最高权限"：全部 http(s) 站点。没有就当场弹申请（须在用户手势
-     里调用才会真正弹窗；初始化等非手势时机申请会静默失败）。 */
-  function requestAllSites(cb) {
-    if (!hasPermissionsApi()) { cb(false, ''); return; }
-    chrome.permissions.contains({ origins: allSitesOrigins() }, function (ok) {
-      if (ok) { cb(true, ''); return; }
-      try {
-        chrome.permissions.request({ origins: allSitesOrigins() }, function (g) {
-          const err = (chrome.runtime.lastError && chrome.runtime.lastError.message) || '';
-          cb(!!g && !err, err);
-        });
-      } catch (e) { cb(false, String(e && e.message || e)); }
-    });
-  }
+  /* 最高权限已在 manifest.json 的 host_permissions 中直接声明
+     （所有 http/https 源），Chrome / Firefox MV3 安装即授予，扩展页
+     fetch 全站绕过 CORS。故运行时不再调用 permissions.request 或弹任何
+     授权提示——Firefox 的运行时申请体验与 Chrome 不同，会变成骚扰循环。
+     这里仅作同步直通，保留回调签名供各触发点调用。 */
+  function requestAllSites(cb) { cb(true, ''); }
   /* 本地可显示（零网络）的候选：本地数据、扩展内部 URL、无协议的扩展内相对路径。 */
   function offlineSafe(src) {
     return /^(data:|blob:|chrome-extension:)/i.test(src) ||
       !/^[a-z][a-z0-9+.-]*:/i.test(src);
   }
-  /* 缺字节 + 没权限时，武装一次性点击监听：用户在新标签页的第一次点击
-     （用户手势）弹全站权限申请。按用户要求"没有权限就弹申请"：不做持久
-     冷却——每个新标签页只要仍缺字节且未授权就再武装一次；手势失效类错误
-     不算拒绝，换一次点击重试（最多两次）。授权后清掉本会话的抓取失败
-     标记并重新开窗解析，让字节真正落盘。 */
-  function maybePromptPermission(dirty) {
-    if (!hasPermissionsApi() || !dirty) return;
-    chrome.permissions.contains({ origins: allSitesOrigins() }, function (ok) {
-      if (ok) return;
-      let tries = 0, toastShown = false;
-      const arm = function () {
-        document.removeEventListener('click', arm, true);
-        tries += 1;
-        requestAllSites(function (granted, err) {
-          if (granted) {
-            Object.keys(bytesTried).forEach(function (key) { delete bytesTried[key]; });
-            resolvePass();
-            return;
-          }
-          // 手势失效等环境性失败：不是用户拒绝，下一个点击再弹（限两次）。
-          if (err && /gesture|activation|user/i.test(err) && tries < 2) {
-            document.addEventListener('click', arm, true);
-            return;
-          }
-          if (!toastShown) { toastShown = true; U.toast(NT.i18n.t('toastPermDenied')); }
-        });
-      };
-      document.addEventListener('click', arm, true);
-    });
-  }
 
   /* 解析一批站点：检查字节缓存，缺字节的站点开解析窗口并触发一次渲染，
-     让可见磁贴的级联去联网解析。gesture=true 时先尽力申请全站权限。 */
+     让可见磁贴的级联去联网解析。gesture=true 时仅在确认权限后再启动。 */
   function resolvePass(gesture) {
     const start = function () {
       if (!NT.state || !NT.state.allItems) return;
@@ -350,7 +306,6 @@
         }).catch(function () {}).then(function () {
           if (--left === 0) {
             if (dirty && NT.grid && NT.grid.render) NT.grid.render();
-            maybePromptPermission(dirty);
           }
         });
       });

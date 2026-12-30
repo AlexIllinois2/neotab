@@ -22,9 +22,6 @@
       }
     }
   },
-  "toastPermDenied": {
-    "message": "未授权站点访问，原图标无法存到本地；可在设置 → 图标 → 「清除缓存并重新解析」重试授权"
-  },
   "btnResetAll": {
     "message": "重置全部数据"
   },
