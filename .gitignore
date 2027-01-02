@@ -7,5 +7,6 @@ Thumbs.db
 __pycache__/
 .tools-cache/
 /dist/
+.crx-key.pem
 
 .workbuddy/

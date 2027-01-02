@@ -124,8 +124,7 @@ _locales/               UI dictionaries (zh_CN / en; add a directory for a new l
 assets/                 Hand-drawn default wallpaper SVG
 icons/                  Hand-drawn logo (SVG + PNG)
 tools/make-icons.py     Regenerate PNGs from SVG (requires Pillow; only after editing the logo)
-tools/pack-firefox.sh   One-command Firefox XPI build + AMO lint check (outputs to dist/)
-tools/pack_xpi.py       Core XPI packer (stdlib only; supports --firefox / -o)
+build.py                Build script (outputs to dist/; Firefox XPI by default, add crx / zip for Chrome)
 tools/smoke.py          Optional real-browser smoke test (Python 3.10+, websockets, local Chrome)
 screenshots/            Interface screenshots
 ```
@@ -138,7 +137,9 @@ No `npm install`, no bundling. Edit and reload the tab to see changes.
 python3 tools/smoke.py                 # 58 checks across three viewports: grid coverage, icon resolution, long-press drag sorting, WebDAV sync, zero console errors
 python3 tools/smoke.py --shots screenshots  # also write 6 interface screenshots to screenshots/
 python3 tools/make-icons.py            # only after editing icons/logo.svg
-./tools/pack-firefox.sh                # only for store submission: build Firefox XPI and run AMO linter
+./build.py                             # default: Firefox XPI (dist/neotab-<ver>-firefox.xpi) + AMO linter
+./build.py crx                         # also Chrome CRX3 (dist/neotab-<ver>.crx; first run creates .crx-key.pem)
+./build.py zip                         # also Chrome Web Store ZIP (dist/neotab-<ver>.zip); combine as `crx zip`
 ```
 
 ### Internationalization
